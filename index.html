@@ -484,6 +484,17 @@ body.modal-open{overflow:hidden}
         <p class="admin-note">成员可自主创建分区（最多 20 个）；违规分区可在此删除，删除后该分区帖子归入「闲聊灌水」。默认四个分区不可删除。</p>
       </div>
       <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">操作日志 <span id="logCount" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-mini" id="btnLogsRefresh">刷新</button>
+            <button class="btn-mini" id="btnLogsExport">导出 CSV</button>
+          </div>
+        </div>
+        <div id="logList"></div>
+        <p class="admin-note">删帖、置顶、禁言、封禁、解除处罚、申诉处理、删分区、换发账号等操作均自动留痕，仅管理员可见。可用本地备份程序定期存档到「任务日志」文件夹。</p>
+      </div>
+      <div class="about-card">
         <div class="admin-head"><h2 class="serif">帖子管理</h2></div>
         <div id="adminPosts"></div>
       </div>
@@ -1116,6 +1127,10 @@ function loadCloud(force){
     $('#feedLoading').style.display='none';
     renderFeed();
     saveFeedCache();
+    // 图床图片异步加载后重渲染
+    if(window.loadPostImages){
+      loadPostImages(posts).then(function(){ renderFeed(); });
+    }
     if(isAdmin){ renderAdmin(); loadCodes(); }
   });
 }
@@ -1179,7 +1194,7 @@ function refreshAll(){
   loadCloud(true);
   if(currentUser){ loadMySanctions(); loadNotifications(); }
   loadCategories();
-  if(isAdmin){ loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); }
+  if(isAdmin){ loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); if(window.loadAdminLogs) loadAdminLogs(); }
 }
 
 /* SECTION: perf cache & maintenance */
@@ -1309,10 +1324,13 @@ function renderFeed(){
     tag.classList.add(cat.cls);
     node.querySelector('.p-title').textContent=p.title;
     node.querySelector('.p-body').textContent=p.body;
-    if(p.image_data&&/^data:image\//.test(p.image_data)){
+    var imgSrc=window.getPostImage?getPostImage(p):(p.image_data&&/^data:image\//.test(p.image_data)?p.image_data:null);
+    if(imgSrc){
       var imgBox=node.querySelector('.p-image');
       imgBox.style.display='block';
-      imgBox.querySelector('img').src=p.image_data;
+      imgBox.querySelector('img').src=imgSrc;
+      imgBox.querySelector('img').style.cursor='zoom-in';
+      imgBox.querySelector('img').title='点击放大预览';
     }
     var liked=!!myLikes[p.id];
     var likeBtn=node.querySelector('.a-like');
@@ -1385,7 +1403,7 @@ function switchTab(tab){
   if(isAccount){ renderAccount(); }
   if(isMessages){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadNotifications(); }
   if(isDrafts){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadDrafts(); }
-  if(isAdminTab){ setAdminUI(); if(isAdmin){ renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); } }
+  if(isAdminTab){ setAdminUI(); if(isAdmin){ renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); if(window.loadAdminLogs) loadAdminLogs(); } }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1474,6 +1492,7 @@ function togglePin(p){
   db.from('posts').update({pinned:!p.pinned}).eq('id',p.id).then(function(r){
     if(r.error||!(r.data&&r.data.length)){ toast('操作失败：需要管理员登录'); return; }
     toast(p.pinned?'已取消置顶':'已置顶');
+    if(window.logAdminAction) logAdminAction(p.pinned?'unpin_post':'pin_post',p.title,'作者：'+p.author);
     refreshAll();
   });
 }
@@ -1486,6 +1505,9 @@ function deletePost(p){
   db.from('posts').delete().eq('id',p.id).then(function(r){
     if(r.error||!(r.data&&r.data.length)){ toast('删除失败：'+(r.error?authErrMsg(r.error):'无权限删除该帖')); return; }
     toast('已删除');
+    if(window.logAdminAction) logAdminAction('delete_post',p.title,'作者：'+p.author+(isAdmin&&!p.author_id?'（试用帖）':(isAdmin&&currentUser&&p.author_id!==currentUser.id?'（管理员删除他人帖）':'（本人删除）')));
+    // 顺带清理图床引用
+    if(p.image_id&&db) db.from('images').delete().eq('id',p.image_id);
     refreshAll();
   });
 }
@@ -1539,7 +1561,13 @@ $('#btnSubmit').addEventListener('click',function(){
   if(body.length<10){ err.textContent='正文至少写 10 个字'; return; }
   var btn=this; btn.disabled=true; btn.textContent='发布中…';
   var fromDraft=editingDraftId;
-  db.from('posts').insert({cat:cat,author:author,author_id:currentUser.id,title:title,body:body,likes:0,pinned:false,is_demo:false,image_data:pendingImageData||null}).then(function(r){
+  // 图床分离：有图先传图床拿 id，帖子只存引用（减轻帖子表体积）
+  var imgPromise=pendingImageData&&window.uploadToImageHost
+    ? uploadToImageHost(pendingImageData)
+    : Promise.resolve(null);
+  imgPromise.then(function(imageId){
+    return db.from('posts').insert({cat:cat,author:author,author_id:currentUser.id,title:title,body:body,likes:0,pinned:false,is_demo:false,image_id:imageId,image_data:null});
+  }).then(function(r){
     btn.disabled=false; btn.textContent='发 布';
     if(r.error){ err.textContent='发布失败：'+authErrMsg(r.error); return; }
     // 发布成功后删除对应草稿
@@ -1549,7 +1577,7 @@ $('#btnSubmit').addEventListener('click',function(){
     closePostModal();
     toast('发布成功，全员可见');
     if(!CATS[currentTab]||(currentTab!=='all'&&currentTab!==cat)) switchTab(cat);
-    else loadCloud();
+    else loadCloud(true);
   });
 });
 // 存草稿：每人最多 5 篇
@@ -1661,13 +1689,20 @@ $('#btnNickSubmit').addEventListener('click',function(){
   if(nn===member.nickname){ err.textContent='新昵称与当前昵称相同'; return; }
   if(nickCooldownLeft()>0){ err.textContent='修改未满 30 天，暂不能再次修改'; return; }
   var btn=this; btn.disabled=true; btn.textContent='修改中…';
-  db.from('members').update({nickname:nn,nickname_changed_at:new Date().toISOString()}).eq('user_id',currentUser.id).then(function(r){
-    btn.disabled=false; btn.textContent='确认修改';
-    if(r.error||!(r.data&&r.data.length)){ err.textContent='修改失败：'+(r.error?authErrMsg(r.error):'无权限'); return; }
-    member=r.data[0];
-    ok.textContent='昵称已修改为「'+nn+'」，下次可修改时间为 30 天后。';
-    renderAccount(); renderFeed();
-    toast('昵称修改成功');
+  var oldNick=member.nickname;
+  // 昵称全局唯一：先占用新昵称（失败则提示重名），成功后再更新资料并释放旧昵称
+  var claim=window.swapNickname?swapNickname(oldNick,nn):Promise.resolve(true);
+  claim.then(function(free){
+    if(!free){ btn.disabled=false; btn.textContent='确认修改'; err.textContent='该昵称已被其他成员使用，请换一个'; return; }
+    return db.from('members').update({nickname:nn,nickname_changed_at:new Date().toISOString()}).eq('user_id',currentUser.id).then(function(r){
+      btn.disabled=false; btn.textContent='确认修改';
+      if(r.error||!(r.data&&r.data.length)){ err.textContent='修改失败：'+(r.error?authErrMsg(r.error):'无权限'); return; }
+      member=r.data[0];
+      ok.textContent='昵称已修改为「'+nn+'」，下次可修改时间为 30 天后。';
+      if(window.logAdminAction) logAdminAction('change_nickname',nn,'原昵称：'+oldNick);
+      renderAccount(); renderFeed();
+      toast('昵称修改成功');
+    });
   });
 });
 
@@ -1837,10 +1872,18 @@ $('#btnRegister').addEventListener('click',function(){
   var code=normalizeCode(codeRaw);
   if(code&&code.length!==12){ err.textContent='邀请码应为 12 位字母数字（格式 XXXX-XXXX-XXXX）'; return; }
   var btn=this; btn.disabled=true; btn.textContent='注册中…';
-  db.auth.signUp({email:email,password:pass}).then(function(r){
+  // 昵称全局唯一：注册前先查重（匿名可读 nicknames 表）
+  var preCheck=window.checkNicknameAvailable
+    ? db.from('nicknames').select('user_id').eq('name',nick).limit(1).then(function(r){ return !(r.data&&r.data.length); })
+    : Promise.resolve(true);
+  preCheck.then(function(free){
+    if(!free){ btn.disabled=false; btn.textContent='注册并激活'; err.textContent='该昵称已被其他成员使用，请换一个'; return; }
+    return db.auth.signUp({email:email,password:pass}).then(function(r){
     if(r.error){ btn.disabled=false; btn.textContent='注册并激活'; err.textContent=authErrMsg(r.error); return; }
     currentUser=(r.data&&r.data.user)||null;
-    // 建立本人 members 记录（待激活）
+    // 登记昵称占用 + 建立本人 members 记录（待激活）
+    if(window.claimNickname) claimNickname(nick);
+    if(window.logAdminAction) logAdminAction('register',nick,'邮箱：'+email);
     return db.from('members').insert({
       user_id:currentUser.id,email:currentUser.email,nickname:nick,activated:false
     }).then(function(ins){
@@ -1868,6 +1911,7 @@ $('#btnRegister').addEventListener('click',function(){
         toast('注册并激活成功，欢迎加入，'+nick);
         maybeBootstrapAdmin();
       });
+    });
     });
   });
 });
@@ -2298,7 +2342,7 @@ $('#btnAdmLogin').addEventListener('click',function(){
       function grant(){
         isAdmin=true; adminEmail=currentUser.email;
         err.textContent='';
-        setAdminUI(); renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); renderFeed(); renderAccount();
+        setAdminUI(); renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); if(window.loadAdminLogs) loadAdminLogs(); renderFeed(); renderAccount();
         toast('管理员登录成功');
         if(!isMember()) toast('提示：该账号尚未激活，发帖前请先在「我的账号」激活');
       }
@@ -2505,6 +2549,7 @@ $('#resetList').addEventListener('click',function(e){
     }).eq('id',x.id).eq('status','pending').then(function(up){
       btn.disabled=false; btn.textContent='换发新账号';
       if(up.error||!(up.data&&up.data.length)){ toast('新账号已创建，但申请记录更新失败，请刷新查看'); loadResets(); return; }
+      if(window.logAdminAction) logAdminAction('reset_account',x.email,'新邮箱：'+newEmail);
       toast('已换发新账号，请把新邮箱与临时密码发给申请人');
       loadResets();
     });
@@ -2622,6 +2667,7 @@ $('#sanctionList').addEventListener('click',function(e){
   if(!confirm('确定解除对 '+(s.email||s.user_id)+' 的'+(s.kind==='ban'?'永久封禁':'禁言')+'？')) return;
   db.from('sanctions').update({status:'lifted',lifted_by:adminEmail,lifted_at:new Date().toISOString()}).eq('id',s.id).eq('status','active').then(function(r){
     if(r.error||!(r.data&&r.data.length)){ toast('解除失败：'+(r.error?authErrMsg(r.error):'状态已变化')); return; }
+    if(window.logAdminAction) logAdminAction('lift_sanction',s.email||s.user_id,(s.kind==='ban'?'永久封禁':'禁言')+' · 原因：'+s.reason);
     toast('已解除处罚');
     loadSanctionsAdmin(); loadMembers();
   });
@@ -2659,6 +2705,7 @@ $('#btnSanctionSubmit').addEventListener('click',function(){
     btn.disabled=false; btn.textContent='确认处罚';
     if(r.error){ err.textContent='处罚失败：'+authErrMsg(r.error); return; }
     closeSanction();
+    if(window.logAdminAction) logAdminAction(kind,m.email,'昵称：'+m.nickname+' · 原因：'+reason+(kind==='mute'?' · 时长：'+(($('#scDur').selectedOptions[0]||{}).text||''):''));
     toast(kind==='ban'?'已永久封禁':'已禁言');
     loadSanctionsAdmin(); loadMembers();
   });
@@ -2728,6 +2775,7 @@ function handleAppeal(approve){
       finish();
       if(r.error||!(r.data&&r.data.length)){ err.textContent='处理失败：'+(r.error?authErrMsg(r.error):'状态已变化'); return; }
       closeAppealHandle();
+      if(window.logAdminAction) logAdminAction(approve?'appeal_approve':'appeal_reject',a.email||a.user_id,'回复：'+reply);
       toast(approve?'已通过申诉并解除处罚':'已驳回申诉');
       loadAppealsAdmin(); loadSanctionsAdmin(); loadMembers();
     });
@@ -2934,6 +2982,7 @@ $('#catList').addEventListener('click',function(e){
   }).then(function(r){
     if(r.error){ toast('删除失败：'+authErrMsg(r.error)); return; }
     delete CATS[c.key];
+    if(window.logAdminAction) logAdminAction('delete_category',c.name,'帖子已归入闲聊灌水');
     toast('分区已删除');
     if(currentTab===c.key) switchTab('all');
     loadCategories(); loadCloud();
@@ -3010,6 +3059,7 @@ function bootCloud(){
     }).then(function(){
       startNotifPoll();
       runMaintenance();
+      if(window.syncExistingNicknames) syncExistingNicknames();
     });
   };
   s.onerror=function(){
@@ -3023,6 +3073,12 @@ var _refreshAll=refreshAll;
 refreshAll=function(){ if(!db){ bootCloud(); return; } _refreshAll(); };
 renderAccount();
 bootCloud();
+</script>
+<script src="forum-enhance.js"></script>
+<script>
+// 增强模块挂接：日志按钮、启动补登记昵称
+$('#btnLogsRefresh').addEventListener('click',function(){ loadAdminLogs(); toast('正在同步日志…'); });
+$('#btnLogsExport').addEventListener('click',exportAdminLogs);
 </script>
 </body>
 </html>

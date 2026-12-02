@@ -53,6 +53,9 @@
         },
         "image_data": {
           "type": "text"
+        },
+        "image_id": {
+          "type": "uuid"
         }
       },
       "rls": {
@@ -426,6 +429,76 @@
         "insert": "auth.role() = 'authenticated'",
         "update": "auth.role() = 'authenticated'",
         "delete": "auth.role() = 'authenticated'"
+      }
+    },
+    "admin_logs": {
+      "columns": {
+        "actor": {
+          "type": "text",
+          "not_null": true
+        },
+        "actor_id": {
+          "type": "uuid"
+        },
+        "action": {
+          "type": "text",
+          "not_null": true
+        },
+        "target": {
+          "type": "text"
+        },
+        "detail": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "false",
+        "delete": "auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
+    },
+    "nicknames": {
+      "columns": {
+        "name": {
+          "type": "text",
+          "not_null": true
+        },
+        "user_id": {
+          "type": "uuid",
+          "not_null": true,
+          "default": "auth.uid()"
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.uid() = user_id",
+        "update": "auth.uid() = user_id",
+        "delete": "auth.uid() = user_id"
+      }
+    },
+    "images": {
+      "columns": {
+        "user_id": {
+          "type": "uuid",
+          "not_null": true,
+          "default": "auth.uid()"
+        },
+        "data": {
+          "type": "text",
+          "not_null": true
+        },
+        "size": {
+          "type": "integer",
+          "not_null": true,
+          "default": 0
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.uid() = user_id",
+        "update": "false",
+        "delete": "auth.uid() = user_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'"
       }
     }
   }

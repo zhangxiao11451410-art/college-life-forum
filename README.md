@@ -1,6 +1,6 @@
 # 大学生生活论坛 · College Life Forum
 
-[中文](#中文说明) | [English](#english)
+[中文](#中文说明) | [English](#english) | [更新日志 Changelog](CHANGELOG.md)
 
 一个**单文件、零构建、免服务器**的邀请码制校园论坛，基于花生壳 hbase 云数据库实现多人实时共享。适合社团、班级、小型社区快速搭建自己的内部讨论区。
 
@@ -30,6 +30,9 @@ A **single-file, zero-build, serverless** invite-code campus forum powered by Or
 | 🎲 邀请码生成器 | 附赠离线小工具，密码学随机数批量生成邀请码 |
 | 📧 邮箱验证码（可选） | 配置 EmailJS 后启用：找回密码自助换发、改密新邮箱验证；未配置时自动走管理员人工通道 |
 | ⚡ 性能优化 | 本地缓存（60s TTL）+ 请求节流 + 搜索防抖 + 消息轻轮询 + 每日自动清理过期数据 |
+| 🖼️ 图床 + 预览 | 图片独立存储（帖子仅存引用），点击全屏灯箱放大 |
+| 📜 管理操作日志 | 删帖 / 禁言 / 封禁 / 申诉等全部留痕，管理台查看 + 导出；附本地备份程序（自动清理 30 天前备份） |
+| 🏷️ 昵称全局唯一 | 注册 / 改名先查重，重名拒绝 |
 
 ### 🏗️ 技术架构
 
@@ -98,6 +101,9 @@ MIT License
 | 🎲 Invite-code generator | Bonus offline tool with cryptographic randomness |
 | 📧 Email verification (optional) | Enable via EmailJS config: self-service password recovery & new-email verification on password change; falls back to admin-assisted flow when unconfigured |
 | ⚡ Performance | Local cache (60s TTL) + request throttling + search debounce + lightweight message polling + daily auto-cleanup |
+| 🖼️ Image host + preview | Images stored separately (posts keep references only); full-screen lightbox on click |
+| 📜 Admin audit log | Delete / mute / ban / appeal actions all logged; admin viewer + CSV export; local backup tool with 30-day auto-purge |
+| 🏷️ Unique nicknames | Duplicate check on register / rename |
 
 ### 🏗️ Architecture
 
