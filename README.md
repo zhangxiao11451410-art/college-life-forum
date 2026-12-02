@@ -28,6 +28,8 @@ A **single-file, zero-build, serverless** invite-code campus forum powered by Or
 | ✏️ 昵称修改 | 每 30 天可修改一次昵称 |
 | 📢 新人必读 | 注册时强制弹出社区守则与踩坑指南，站务公告置顶展示 |
 | 🎲 邀请码生成器 | 附赠离线小工具，密码学随机数批量生成邀请码 |
+| 📧 邮箱验证码（可选） | 配置 EmailJS 后启用：找回密码自助换发、改密新邮箱验证；未配置时自动走管理员人工通道 |
+| ⚡ 性能优化 | 本地缓存（60s TTL）+ 请求节流 + 搜索防抖 + 消息轻轮询 + 每日自动清理过期数据 |
 
 ### 🏗️ 技术架构
 
@@ -55,6 +57,11 @@ A **single-file, zero-build, serverless** invite-code campus forum powered by Or
    ```bash
    hsk-cli file-hosting ./你的目录.zip --entry-file index.html --format json
    ```
+7. （可选）启用邮箱验证码：在 [emailjs.com](https://www.emailjs.com/) 注册并创建 Service 与 Template（模板变量：`{{to_email}}`、`{{code}}`、`{{forum_name}}`、`{{expire_minutes}}`），把三项配置填入 `index.html` 顶部的 `__EMAILJS__`：
+   ```js
+   globalThis.__EMAILJS__ = {serviceId:'你的ServiceID', templateId:'你的TemplateID', publicKey:'你的PublicKey'};
+   ```
+   留空则自动走管理员人工找回通道。
 
 ### ⚠️ 平台限制（重要）
 
@@ -89,6 +96,8 @@ MIT License
 | ✏️ Nickname change | Once every 30 days |
 | 📢 Must-read notice | Community rules & pitfall guide forced on registration, pinned in announcements |
 | 🎲 Invite-code generator | Bonus offline tool with cryptographic randomness |
+| 📧 Email verification (optional) | Enable via EmailJS config: self-service password recovery & new-email verification on password change; falls back to admin-assisted flow when unconfigured |
+| ⚡ Performance | Local cache (60s TTL) + request throttling + search debounce + lightweight message polling + daily auto-cleanup |
 
 ### 🏗️ Architecture
 
@@ -116,6 +125,11 @@ MIT License
    ```bash
    hsk-cli file-hosting ./your-dir.zip --entry-file index.html --format json
    ```
+7. (Optional) Enable email verification codes: register at [emailjs.com](https://www.emailjs.com/), create a Service and a Template (variables: `{{to_email}}`, `{{code}}`, `{{forum_name}}`, `{{expire_minutes}}`), then fill the `__EMAILJS__` block at the top of `index.html`:
+   ```js
+   globalThis.__EMAILJS__ = {serviceId:'YOUR_SERVICE_ID', templateId:'YOUR_TEMPLATE_ID', publicKey:'YOUR_PUBLIC_KEY'};
+   ```
+   Leave empty to fall back to the admin-assisted recovery flow.
 
 ### ⚠️ Platform Limitations (Important)
 
