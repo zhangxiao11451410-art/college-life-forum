@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16233a">
+<title>邀请码生成器 · 大学生生活论坛</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f7f5f0;--card:#fffdf9;--ink:#1c2434;--sub:#6b7280;
+  --navy:#16233a;--gold:#a8842c;--gold-light:#f4ead2;
+  --line:#e5e0d5;--line-dark:#c9c2b2;--green:#2f7d5d;--red:#a03123;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;min-height:100vh}
+.serif{font-family:Georgia,"Times New Roman","Songti SC","STSong","SimSun",serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:16px;color:var(--ink)}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--navy);color:#f5efdf;text-align:center;padding:26px 16px 22px;border-bottom:4px solid var(--gold)}
+header h1{font-size:24px;letter-spacing:.12em}
+header p{font-size:12px;color:#b8c2d4;margin-top:6px;letter-spacing:.15em}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:2px;padding:22px 20px;margin-top:18px}
+.card h2{font-size:17px;color:var(--navy);margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{flex:1;min-width:130px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;letter-spacing:.1em}
+.field input,.field select{width:100%;border:1px solid var(--line-dark);border-radius:2px;padding:10px 12px;outline:none;background:#fff}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.btn-main{background:var(--navy);color:#f5efdf;font-size:15px;font-weight:600;letter-spacing:.12em;padding:12px 26px;border-radius:2px;min-height:46px}
+.btn-main:active{background:#0e1828}
+.btn-sub{font-size:13px;border:1px solid var(--line-dark);background:#fff;color:var(--navy);border-radius:2px;padding:10px 16px;min-height:42px;letter-spacing:.05em}
+.btn-sub:active{background:var(--paper)}
+.err{font-size:13px;color:var(--red);min-height:20px;margin-top:8px}
+.codes{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.code-line{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:2px;background:#fff;padding:10px 14px}
+.code-line code{flex:1;font-family:Consolas,Menlo,monospace;font-size:17px;font-weight:700;letter-spacing:.1em;color:var(--navy);word-break:break-all}
+.code-line .idx{font-size:12px;color:var(--sub);flex:none;width:28px}
+.btn-copy{flex:none;font-size:12px;border:1px solid #e0d3ae;background:var(--gold-light);color:var(--gold);border-radius:2px;padding:6px 14px;min-height:34px}
+.btn-copy:active{background:#ecdfc0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:12px;color:var(--sub);border-left:3px solid var(--gold);padding-left:10px;margin-top:14px;line-height:1.8}
+.empty{border:1px dashed var(--line-dark);border-radius:2px;padding:28px 16px;text-align:center;color:var(--sub);font-size:13px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(16,24,39,.92);color:#f5efdf;font-size:14px;padding:10px 20px;border-radius:2px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:86vw;text-align:center}
+.toast.show{opacity:1}
+footer{text-align:center;font-size:12px;color:var(--sub);margin-top:26px;letter-spacing:.05em}
+a.back{color:var(--gold);text-decoration:none}
+@media(max-width:520px){.row .field{min-width:100%}.btn-main{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="serif">邀请码生成器</h1>
+  <p>大学生生活论坛 · 配套小工具 · 离线可用</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2 class="serif">随机生成</h2>
+    <div class="row">
+      <div class="field">
+        <label>生成数量（1–100）</label>
+        <input id="count" type="number" min="1" max="100" value="10">
+      </div>
+      <div class="field">
+        <label>格式</label>
+        <select id="format">
+          <option value="dash" selected>XXXX-XXXX-XXXX（分段，推荐）</option>
+          <option value="plain">XXXXXXXXXXXX（12 位连写）</option>
+          <option value="short">XXXX-XXXX（8 位短码）</option>
+        </select>
+      </div>
+      <button class="btn-main" id="btnGen">生成邀请码</button>
+    </div>
+    <div class="err" id="err"></div>
+    <p class="note">使用密码学安全随机数（crypto.getRandomValues），字符集为大写字母与数字，已剔除易混淆的 0/O/1/I/L；同一批内自动去重。</p>
+  </div>
+
+  <div class="card">
+    <h2 class="serif">生成结果 <span id="countLabel" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
+    <div class="toolbar" id="resultTools" style="display:none">
+      <button class="btn-sub" id="btnCopyAll">复制全部</button>
+      <button class="btn-sub" id="btnDownload">下载 TXT</button>
+      <button class="btn-sub" id="btnClear">清空</button>
+    </div>
+    <div class="codes" id="codes"></div>
+    <div class="empty" id="empty">还没有生成结果，设置数量后点「生成邀请码」。</div>
+    <p class="note"><b>重要：</b>本工具离线生成，生成的码<b>不会自动写入论坛数据库</b>。要让邀请码在论坛注册时生效，请在论坛「管理台 → 邀请码生成」中生成（自动入库）；本工具适合批量备用、线下分发或导入其他系统。</p>
+  </div>
+  <footer>大学生生活论坛配套工具 · <a class="back" href="index.html">返回论坛</a></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var results=[];
+
+function $(s){ return document.querySelector(s); }
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(function(){t.classList.remove('show');},2200);
+}
+function randBytes(n){
+  var buf=new Uint8Array(n);
+  if(window.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf); }
+  else{ for(var i=0;i<n;i++) buf[i]=Math.floor(Math.random()*256); }
+  return buf;
+}
+function rawCode(len){
+  var buf=randBytes(len), out='';
+  for(var i=0;i<len;i++) out+=ALPHABET[buf[i]%ALPHABET.length];
+  return out;
+}
+function formatCode(raw,mode){
+  if(mode==='plain') return raw;
+  return raw.replace(/(.{4})(?=.)/g,'$1-');
+}
+function generate(){
+  var n=parseInt($('#count').value,10);
+  var mode=$('#format').value;
+  var err=$('#err'); err.textContent='';
+  if(!(n>=1&&n<=100)){ err.textContent='数量需为 1–100 的整数'; return; }
+  var len=mode==='short'?8:12;
+  var seen={}, out=[];
+  var guard=0;
+  while(out.length<n&&guard<n*50){
+    guard++;
+    var raw=rawCode(len);
+    if(seen[raw]) continue;
+    seen[raw]=1;
+    out.push(formatCode(raw,mode==='short'?'dash':mode));
+  }
+  results=out;
+  render();
+  toast('已生成 '+out.length+' 枚邀请码');
+}
+function render(){
+  var box=$('#codes'); box.textContent='';
+  $('#empty').style.display=results.length?'none':'block';
+  $('#resultTools').style.display=results.length?'flex':'none';
+  $('#countLabel').textContent=results.length?('（共 '+results.length+' 枚）'):'';
+  results.forEach(function(code,i){
+    var line=document.createElement('div'); line.className='code-line';
+    var idx=document.createElement('span'); idx.className='idx'; idx.textContent=(i+1)+'.';
+    var c=document.createElement('code'); c.textContent=code;
+    var btn=document.createElement('button'); btn.className='btn-copy'; btn.textContent='复制';
+    btn.addEventListener('click',function(){ copyText(code,'已复制 '+code); });
+    line.appendChild(idx); line.appendChild(c); line.appendChild(btn);
+    box.appendChild(line);
+  });
+}
+function copyText(text,okMsg){
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast(okMsg||'已复制'); }
+    catch(e){ toast('复制失败，请手动选择复制'); }
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(okMsg||'已复制');},fallback);
+  }else fallback();
+}
+$('#btnGen').addEventListener('click',generate);
+$('#btnCopyAll').addEventListener('click',function(){
+  if(!results.length) return;
+  copyText(results.join('\n'),'已复制全部 '+results.length+' 枚邀请码');
+});
+$('#btnDownload').addEventListener('click',function(){
+  if(!results.length) return;
+  var header='大学生生活论坛 · 邀请码（离线生成，未入库）\r\n生成时间：'+new Date().toLocaleString('zh-CN')+'\r\n共 '+results.length+' 枚\r\n\r\n';
+  var blob=new Blob(['\ufeff'+header+results.join('\r\n')],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='邀请码-'+new Date().toISOString().slice(0,10)+'.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast('已下载 TXT');
+});
+$('#btnClear').addEventListener('click',function(){
+  results=[]; render(); toast('已清空');
+});
+render();
+</script>
+</body>
+</html>

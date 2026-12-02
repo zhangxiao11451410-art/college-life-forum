@@ -1,0 +1,13 @@
+# 本地凭据与工具状态 / local credentials & tool state
+.hsk/
+*.auth.json
+api_key.json
+
+# 真实云端配置（含真实 key 时勿提交）/ real cloud config with live keys
+# hbase-config.js 已脱敏为占位符，可提交；若填回真实 key 请忽略本行下方文件
+# hbase-config.js
+
+# 系统与编辑器 / OS & editor
+.DS_Store
+Thumbs.db
+*.log

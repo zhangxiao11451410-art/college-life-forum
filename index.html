@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16233a">
+<meta name="description" content="大学生生活论坛：凭邀请码注册并激活账号后发帖交流，云端多人实时共享。">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="大学生生活论坛">
+<title>大学生生活论坛</title>
+<style>
+/* SECTION: base */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f7f5f0;--card:#fffdf9;--ink:#1c2434;--sub:#6b7280;
+  --navy:#16233a;--gold:#a8842c;--gold-light:#f4ead2;
+  --line:#e5e0d5;--line-dark:#c9c2b2;
+  --green:#2f7d5d;--amber:#b0731f;--red:#a03123;
+}
+html,body{width:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.7}
+.serif{font-family:Georgia,"Times New Roman","Songti SC","STSong","SimSun",serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink)}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+/* SECTION: masthead */
+.masthead{background:var(--card);border-bottom:1px solid var(--line)}
+.mast-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub);letter-spacing:.05em}
+.mast-badge{border:1px solid var(--line-dark);padding:2px 10px;border-radius:2px;white-space:nowrap}
+.mast-center{text-align:center;padding:26px 0 20px}
+.mast-center .en{font-size:11px;letter-spacing:.42em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.mast-center h1{font-size:clamp(28px,6vw,44px);font-weight:700;letter-spacing:.12em;color:var(--navy)}
+.mast-center .slogan{font-size:13px;color:var(--sub);margin-top:8px;letter-spacing:.2em}
+.mast-rule{border-top:3px double var(--line-dark)}
+.mast-stats{display:flex;justify-content:center;gap:clamp(18px,6vw,56px);padding:14px 0;flex-wrap:wrap}
+.mstat{text-align:center}
+.mstat b{font-size:22px;color:var(--navy);display:block;line-height:1.2}
+.mstat span{font-size:11px;color:var(--sub);letter-spacing:.15em}
+.mast-cta{display:flex;justify-content:center;gap:12px;padding:0 0 20px;flex-wrap:wrap}
+.btn-gold{background:var(--navy);color:#f5efdf;font-size:14px;letter-spacing:.1em;padding:11px 26px;border-radius:2px;min-height:44px}
+.btn-gold:active{background:#0e1828}
+.btn-outline{border:1px solid var(--navy);color:var(--navy);font-size:14px;letter-spacing:.1em;padding:11px 26px;border-radius:2px;min-height:44px;background:transparent}
+.btn-outline:active{background:var(--gold-light)}
+/* SECTION: nav */
+.navbar{position:sticky;top:0;z-index:20;background:var(--navy);box-shadow:0 2px 8px rgba(22,35,58,.25)}
+.nav-inner{display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:0;overflow-x:auto;flex:1;min-width:0;-webkit-overflow-scrolling:touch}
+.tab{padding:13px 16px;font-size:14px;color:#b8c2d4;white-space:nowrap;border-bottom:3px solid transparent;letter-spacing:.08em;min-height:46px}
+.tab.active{color:#f5efdf;border-bottom-color:var(--gold);font-weight:600}
+.btn-post{flex:none;background:var(--gold);color:#fff;font-size:13px;font-weight:600;letter-spacing:.08em;padding:8px 16px;border-radius:2px;margin:6px 0;min-height:38px;white-space:nowrap}
+.btn-post:active{background:#8d6e22}
+.btn-bell{flex:none;position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#b8c2d4;border-radius:2px;margin:6px 0}
+.btn-bell:active{background:rgba(255,255,255,.1)}
+.btn-bell svg{width:20px;height:20px}
+.bell-badge{position:absolute;top:2px;right:0;background:var(--red);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.notif-item{border:1px solid var(--line);border-radius:2px;padding:12px 14px;margin-bottom:8px;background:#fff;cursor:pointer}
+.notif-item.unread{border-left:3px solid var(--gold);background:var(--gold-light)}
+.notif-item b{font-size:13px;color:var(--navy);display:block}
+.notif-item span{font-size:12px;color:var(--sub)}
+.notif-item p{font-size:13px;color:#3d4657;margin-top:4px;word-break:break-word}
+.post-image{margin-top:12px;border-radius:2px;overflow:hidden;border:1px solid var(--line)}
+.post-image img{display:block;width:100%;max-height:420px;object-fit:contain;background:#f0ede5}
+.img-preview{margin-top:8px;position:relative;display:none}
+.img-preview img{max-width:100%;max-height:180px;border-radius:2px;border:1px solid var(--line-dark)}
+.img-preview button{position:absolute;top:4px;right:4px;background:rgba(16,24,39,.75);color:#fff;font-size:12px;border-radius:2px;padding:4px 10px}
+/* SECTION: toolbar */
+.toolbar{display:flex;gap:10px;margin:20px 0 4px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;display:flex;align-items:center;background:var(--card);border:1px solid var(--line-dark);border-radius:2px;padding:0 12px}
+.search input{border:none;outline:none;flex:1;min-width:0;padding:10px 0;background:transparent}
+.search svg{flex:none;margin-right:8px}
+.btn-reset{font-size:12px;color:var(--sub);border:1px solid var(--line-dark);background:var(--card);border-radius:2px;padding:0 14px;min-height:42px;letter-spacing:.05em}
+.section-label{display:flex;align-items:center;gap:12px;margin:18px 0 2px}
+.section-label b{font-size:13px;letter-spacing:.3em;color:var(--gold);white-space:nowrap}
+.section-label i{flex:1;border-top:1px solid var(--line-dark)}
+.sync-note{font-size:12px;color:var(--sub);margin:8px 0 0;letter-spacing:.03em}
+/* SECTION: feed */
+main{padding-bottom:0}
+.feed{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.post{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:2px;padding:20px 22px;box-shadow:0 1px 3px rgba(28,36,52,.05)}
+.post-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avatar{width:36px;height:36px;border-radius:2px;flex:none;display:flex;align-items:center;justify-content:center;color:#f5efdf;font-size:15px;font-weight:700}
+.who{min-width:0}
+.who b{font-size:13px;display:block;letter-spacing:.03em}
+.who span{font-size:11px;color:var(--sub)}
+.cat-tag{margin-left:auto;font-size:11px;padding:3px 12px;border-radius:2px;white-space:nowrap;letter-spacing:.12em;border:1px solid transparent}
+.cat-talk{background:#eef1f6;color:#16233a;border-color:#d4dae6}
+.cat-qa{background:#f7f0e2;color:#b0731f;border-color:#e8d9bc}
+.cat-share{background:#ecf3ee;color:#2f7d5d;border-color:#cfe2d5}
+.cat-notice{background:#f6eef0;color:#8d3a4b;border-color:#e6d2d8}
+.post h3{font-size:19px;margin:12px 0 8px;word-break:break-word;color:var(--navy);line-height:1.45}
+.post .body{font-size:14px;color:#3d4657;white-space:pre-wrap;word-break:break-word}
+.pin-tag{font-size:11px;color:var(--gold);border:1px solid #e0d3ae;background:var(--gold-light);padding:2px 8px;border-radius:2px;letter-spacing:.15em;flex:none}
+.demo-tag{font-size:11px;color:var(--sub);border:1px solid var(--line-dark);background:#eef1f6;padding:2px 8px;border-radius:2px;letter-spacing:.15em;flex:none}
+/* SECTION: actions */
+.post-actions{display:flex;gap:6px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.act{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);padding:6px 14px;border-radius:2px;min-height:36px;letter-spacing:.03em}
+.act:active{background:var(--paper)}
+.act.liked{color:var(--red);font-weight:600}
+.act.danger{color:var(--red)}
+/* SECTION: comments */
+.comments{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:12px 14px;display:none}
+.comments.open{display:block}
+.comment{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line-dark);word-break:break-word}
+.comment:last-of-type{border-bottom:none}
+.comment b{color:var(--navy);margin-right:6px}
+.comment .c-time{font-size:11px;color:var(--sub);margin-left:6px}
+.comment-form{display:flex;gap:8px;margin-top:10px}
+.comment-form input{flex:1;min-width:0;border:1px solid var(--line-dark);border-radius:2px;padding:9px 12px;outline:none;background:#fff}
+.comment-form button{flex:none;background:var(--navy);color:#f5efdf;border-radius:2px;padding:0 18px;font-size:13px;min-height:42px;letter-spacing:.08em}
+.comment-login-tip{font-size:12px;color:var(--sub);margin-top:10px}
+.empty{background:var(--card);border:1px dashed var(--line-dark);border-radius:2px;padding:48px 20px;text-align:center;color:var(--sub);font-size:14px}
+.loading{background:var(--card);border:1px dashed var(--line-dark);border-radius:2px;padding:36px 20px;text-align:center;color:var(--sub);font-size:14px;margin-top:12px}
+/* SECTION: notice */
+.notice-card{background:var(--card);border:1px solid #e0d3ae;border-left:4px solid var(--gold);border-radius:2px;padding:16px 18px;margin-top:12px;box-shadow:0 1px 3px rgba(28,36,52,.06)}
+.notice-card h3{font-size:16px;color:var(--navy);margin-bottom:8px;letter-spacing:.05em}
+.notice-card h3 .n-badge{font-size:11px;color:#fff;background:var(--red);border-radius:2px;padding:2px 8px;margin-right:8px;letter-spacing:.15em;vertical-align:2px}
+.notice-card ol{margin:0 0 0 20px;font-size:13px;color:#3d4657}
+.notice-card ol li{margin-bottom:5px;line-height:1.65}
+.notice-card ol li b{color:var(--red)}
+.notice-card .n-foot{font-size:12px;color:var(--sub);margin-top:8px;border-top:1px dashed var(--line-dark);padding-top:8px}
+.notice-modal-body{max-height:52vh;overflow-y:auto;border:1px solid var(--line);border-radius:2px;padding:14px 16px;background:#fff;margin-bottom:14px}
+.notice-modal-body ol{margin:0 0 0 20px;font-size:13px;color:#3d4657}
+.notice-modal-body ol li{margin-bottom:7px;line-height:1.7}
+.notice-modal-body ol li b{color:var(--red)}
+.notice-modal-body h4{font-size:14px;color:var(--navy);margin:10px 0 6px}
+.notice-modal-body h4:first-child{margin-top:0}
+/* SECTION: panels */
+.about-panel{margin-top:12px;display:none}
+.about-panel.show{display:block}
+.about-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:2px;padding:26px 24px;margin-bottom:14px}
+.about-card h2{font-size:20px;color:var(--navy);margin-bottom:10px}
+.about-card p{font-size:14px;color:#3d4657;margin-bottom:8px}
+.about-note{font-size:12px;color:var(--sub);border-left:3px solid var(--gold);padding-left:10px;margin-top:12px}
+.btn-tool-link{display:inline-block;background:var(--gold-light);border:1px solid #e0d3ae;color:var(--gold);font-size:13px;padding:10px 18px;border-radius:2px;letter-spacing:.08em;text-decoration:none;margin-top:6px}
+.btn-tool-link:active{background:#ecdfc0}
+/* SECTION: forms */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;letter-spacing:.1em}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line-dark);border-radius:2px;padding:11px 12px;outline:none;background:#fff}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold)}
+.form-err{font-size:13px;color:var(--red);min-height:20px;margin-bottom:6px}
+.form-ok{font-size:13px;color:var(--green);min-height:20px;margin-bottom:6px}
+.btn-submit{width:100%;background:var(--navy);color:#f5efdf;font-size:15px;font-weight:600;letter-spacing:.15em;padding:13px;border-radius:2px;min-height:48px}
+.btn-submit:active{background:#0e1828}
+.btn-submit:disabled{opacity:.6;cursor:default}
+/* SECTION: account */
+.acct-status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.acct-badge{font-size:12px;padding:3px 12px;border-radius:2px;letter-spacing:.1em;border:1px solid}
+.ab-green{background:#ecf3ee;border-color:#cfe2d5;color:var(--green)}
+.ab-amber{background:#f7f0e2;border-color:#e8d9bc;color:var(--amber)}
+.ab-gray{background:#eef1f6;border-color:#d4dae6;color:var(--sub)}
+.acct-meta{font-size:13px;color:#3d4657}
+.acct-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn-mini{font-size:12px;border:1px solid var(--line-dark);background:#fff;color:var(--navy);border-radius:2px;padding:8px 14px;min-height:38px;letter-spacing:.05em}
+.btn-mini:active{background:var(--paper)}
+.btn-mini.danger{color:var(--red);border-color:#e3c4bd}
+/* SECTION: admin */
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.admin-head h2{margin-bottom:0}
+.admin-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:2px;padding:12px 14px;margin-bottom:10px;background:#fff;flex-wrap:wrap}
+.admin-row .ar-info{min-width:0;flex:1 1 220px}
+.admin-row .ar-info b{font-size:14px;color:var(--navy);display:block;word-break:break-word;line-height:1.5}
+.admin-row .ar-info span{font-size:12px;color:var(--sub)}
+.admin-row .ar-btns{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.btn-adm{font-size:12px;border:1px solid var(--line-dark);background:#fff;color:var(--navy);border-radius:2px;padding:8px 12px;min-height:40px;letter-spacing:.05em}
+.btn-adm:active{background:var(--paper)}
+.btn-adm.danger{color:var(--red);border-color:#e3c4bd}
+.code-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:2px;padding:10px 14px;margin-bottom:8px;background:#fff;flex-wrap:wrap}
+.code-item code{font-size:15px;font-weight:700;color:var(--navy);letter-spacing:.08em;font-family:Consolas,Menlo,monospace}
+.code-item .ci-meta{font-size:12px;color:var(--sub);min-width:0;word-break:break-all}
+.ci-unused{color:var(--green);font-size:12px;white-space:nowrap}
+.ci-used{color:var(--sub);font-size:12px;white-space:nowrap}
+.ci-revoked{color:var(--red);font-size:12px;white-space:nowrap}
+.admin-note{font-size:12px;color:var(--sub);border-left:3px solid var(--gold);padding-left:10px;margin-top:12px}
+.gen-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.gen-row .field{flex:1;min-width:120px;margin-bottom:0}
+.gen-row .btn-submit{width:auto;flex:none;padding:12px 22px;min-height:46px;font-size:14px}
+/* SECTION: modal */
+.modal-mask{position:fixed;inset:0;background:rgba(16,24,39,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-mask.show{display:flex}
+.modal{background:var(--card);width:100%;max-width:580px;border-radius:4px 4px 0 0;border-top:4px solid var(--gold);padding:24px 22px 28px;max-height:88vh;overflow-y:auto}
+@media(min-width:600px){.modal-mask{align-items:center}.modal{border-radius:4px}}
+.modal h2{font-size:19px;color:var(--navy);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{font-size:22px;color:var(--sub);width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}
+.auth-switch{display:flex;gap:0;border:1px solid var(--line-dark);border-radius:2px;margin-bottom:16px;overflow:hidden}
+.auth-switch button{flex:1;padding:10px 0;font-size:14px;letter-spacing:.1em;color:var(--sub);background:#fff;min-height:44px}
+.auth-switch button.active{background:var(--navy);color:#f5efdf;font-weight:600}
+.auth-tip{font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.6}
+.link-forgot{display:block;text-align:right;font-size:12px;color:var(--gold);margin:-4px 0 10px;letter-spacing:.05em}
+.link-forgot:hover{text-decoration:underline}
+.must-chg{background:#f7f0e2;border:1px solid #e8d9bc;color:var(--amber);font-size:13px;border-radius:2px;padding:10px 14px;margin-bottom:12px;line-height:1.6}
+.reset-result{background:#ecf3ee;border:1px solid #cfe2d5;border-radius:2px;padding:12px 14px;margin-top:10px;font-size:13px;color:var(--green);line-height:1.8;word-break:break-all}
+.reset-result code{font-family:Consolas,Menlo,monospace;font-weight:700;color:var(--navy);font-size:14px}
+/* SECTION: footer */
+footer{margin-top:36px;background:var(--navy);color:#b8c2d4}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;padding:30px 0 22px}
+.foot-col b{display:block;color:#f5efdf;font-size:14px;letter-spacing:.15em;margin-bottom:10px}
+.foot-col p,.foot-col button{font-size:13px;color:#b8c2d4;display:block;text-align:left;padding:3px 0;line-height:1.7}
+.foot-col button:hover{color:#f5efdf}
+.foot-bottom{border-top:1px solid rgba(184,194,212,.25);padding:14px 0 18px;font-size:12px;color:#8b96ab;text-align:center;letter-spacing:.05em}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(16,24,39,.92);color:#f5efdf;font-size:14px;padding:10px 20px;border-radius:2px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:86vw;text-align:center;letter-spacing:.03em}
+.toast.show{opacity:1}
+/* SECTION: responsive */
+html{scroll-behavior:smooth}
+body.modal-open{overflow:hidden}
+.tabs{scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+@supports (height:100dvh){.modal{max-height:88dvh}}
+.toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+@media(max-width:599px){
+  .wrap{padding:0 14px}
+  .mast-center{padding:18px 0 14px}
+  .mast-center h1{letter-spacing:.08em}
+  .mast-center .slogan{letter-spacing:.12em}
+  .mast-stats{padding:10px 0}
+  .mstat b{font-size:19px}
+  .mast-cta{gap:10px;padding:0 0 16px}
+  .mast-cta .btn-gold,.mast-cta .btn-outline{flex:1 1 150px;padding:11px 14px}
+  .tab{padding:12px 13px;font-size:13px}
+  .btn-post{padding:8px 12px;font-size:12px}
+  .toolbar{margin:14px 0 4px;gap:8px}
+  .search{min-width:0;flex:1 1 100%}
+  .btn-reset{flex:1;min-height:40px}
+  .section-label{margin:14px 0 2px}
+  .feed{gap:12px;margin-top:10px}
+  .post{padding:16px 14px}
+  .post h3{font-size:17px;margin:10px 0 6px}
+  .post-actions{gap:4px}
+  .act{padding:8px 12px;min-height:40px}
+  .comment-form button{padding:0 14px}
+  .about-card{padding:20px 16px}
+  .modal{padding:20px 16px calc(22px + env(safe-area-inset-bottom))}
+  .empty{padding:36px 16px}
+  .foot-grid{gap:18px;padding:24px 0 18px}
+  .gen-row .field{min-width:100%}
+  .gen-row .btn-submit{width:100%}
+}
+@media(min-width:1100px){.wrap{max-width:980px}}
+</style>
+</head>
+<body>
+
+<!-- SECTION: masthead -->
+<div class="masthead">
+  <div class="wrap">
+    <div class="mast-top">
+      <span id="mastDate"></span>
+      <span class="mast-badge">内部论坛 · 邀请码制</span>
+    </div>
+    <div class="mast-center">
+      <div class="en serif">College Life Forum</div>
+      <h1 class="serif">大学生生活论坛</h1>
+      <div class="slogan">分享生活 · 互助答疑 · 大学生专属讨论区</div>
+    </div>
+    <div class="mast-rule"></div>
+    <div class="mast-stats">
+      <div class="mstat"><b class="serif" id="statPosts">0</b><span>主题帖</span></div>
+      <div class="mstat"><b class="serif" id="statComments">0</b><span>回复数</span></div>
+      <div class="mstat"><b class="serif" id="statLikes">0</b><span>获赞数</span></div>
+    </div>
+    <div class="mast-cta">
+      <button class="btn-gold" id="btnHeroPost">发新主题</button>
+      <button class="btn-outline" id="btnHeroAuth">注册 / 登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: nav -->
+<div class="navbar">
+  <div class="wrap nav-inner">
+    <button class="btn-bell" id="btnBell" title="消息箱" aria-label="消息箱">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+    </button>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="all">全部</button>
+      <button class="tab" data-tab="talk">闲聊灌水</button>
+      <button class="tab" data-tab="qa">求助问答</button>
+      <button class="tab" data-tab="share">资源分享</button>
+      <button class="tab" data-tab="notice">站务公告</button>
+      <button class="tab" data-tab="drafts">草稿箱</button>
+      <button class="tab" data-tab="account">我的账号</button>
+      <button class="tab" data-tab="admin">管理台</button>
+    </div>
+    <button class="btn-post" id="btnOpenPost">+ 发帖</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- SECTION: toolbar -->
+  <div class="toolbar" id="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b96ab" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="searchInput" type="search" placeholder="检索标题、正文或作者…">
+    </div>
+    <button class="btn-reset" id="btnRefresh">刷新内容</button>
+  </div>
+  <p class="sync-note" id="syncNote">帖子云端共享 · 所有人可浏览 · 注册并激活账号后可发帖与回复</p>
+  <div class="section-label" id="sectionLabel"><b class="serif" id="sectionName">全部帖子</b><i></i></div>
+  <div class="loading" id="feedLoading">正在加载云端内容…</div>
+
+  <!-- SECTION: notice -->
+  <div class="notice-card" id="noticeCard">
+    <h3 class="serif"><span class="n-badge">必读</span>新人必读 · 踩坑指南与社区守则</h3>
+    <ol>
+      <li><b>改密 / 找回密码后，登录邮箱会变成新邮箱</b>，原邮箱停用。登录要用「新邮箱 + 新密码」，用原邮箱会提示密码不正确。</li>
+      <li><b>填写新邮箱务必逐字核对</b>（曾有成员把 .com 打成 .ccom，导致账号找不回）。改密成功页会显示新账号信息，请立即复制保存。</li>
+      <li><b>管理员密码务必记牢</b>；创始时发放的 24 位紧急恢复令牌请抄写保存在安全处，忘记管理员密码时凭「邮箱 + 昵称 + 令牌」紧急恢复。</li>
+      <li>邀请码一码一号，激活后即失效；注册需邀请码，向管理员领取。</li>
+      <li><b>严禁发布违法违规内容</b>：禁止反党反社会、危害国家安全、煽动对立与仇恨的内容；禁止色情、赌博、毒品、暴力恐怖、诈骗等信息。</li>
+      <li>禁止人身攻击、侮辱诽谤、侵犯他人隐私；转载内容请注明出处，理性讨论，友善交流。</li>
+      <li>带「试用帖」标签的是系统示例帖，非真实成员发布；站务公告版块以管理员发布为准。</li>
+    </ol>
+    <p class="n-foot">违反守则的内容将被删除，情节严重者封禁账号并依法处理。注册即视为同意本守则。</p>
+  </div>
+
+  <!-- SECTION: feed -->
+  <div class="feed" id="feed"></div>
+  <div class="empty" id="emptyBox" style="display:none">这个版块还没有帖子，登录后点右上角「+ 发帖」发第一帖。</div>
+
+  <!-- SECTION: messages -->
+  <div class="about-panel" id="messagesPanel">
+    <div class="about-card">
+      <div class="admin-head">
+        <h2 class="serif">消息箱 <span id="notifCount" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-mini" id="btnNotifReadAll">全部已读</button>
+          <button class="btn-mini" id="btnNotifRefresh">刷新</button>
+        </div>
+      </div>
+      <p class="acct-meta">别人回复你的帖子时，这里会收到消息。点击消息可跳转到对应帖子。</p>
+      <div id="notifList" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: drafts -->
+  <div class="about-panel" id="draftsPanel">
+    <div class="about-card">
+      <div class="admin-head">
+        <h2 class="serif">我的草稿箱 <span id="draftCount" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
+        <button class="btn-mini" id="btnNewDraft">+ 写新草稿</button>
+      </div>
+      <p class="acct-meta">草稿仅自己可见，最多保存 5 篇。可继续编辑、发布或删除。</p>
+      <div id="draftList" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: account -->
+  <div class="about-panel" id="accountPanel">
+    <div class="about-card">
+      <h2 class="serif">我的账号</h2>
+      <div id="acctGuest">
+        <p>您还未登录。本论坛实行邀请码制：向论坛管理员领取邀请码，注册账号并激活后即可发帖、回复和点赞。</p>
+        <div class="acct-btns">
+          <button class="btn-mini" id="btnAcctReg">注册新账号（需邀请码）</button>
+          <button class="btn-mini" id="btnAcctLogin">已有账号，去登录</button>
+        </div>
+      </div>
+      <div id="acctPending" style="display:none">
+        <div class="acct-status">
+          <span class="acct-badge ab-amber">待激活</span>
+          <span class="acct-meta" id="pendingEmail"></span>
+        </div>
+        <p>账号已创建，还差最后一步：输入邀请码完成激活，激活后即可发帖与回复。</p>
+        <div class="field"><label>邀请码</label><input id="actCode" maxlength="32" placeholder="例如 K7QMX2RD9W" autocomplete="off" style="text-transform:uppercase"></div>
+        <div class="form-err" id="actErr"></div>
+        <button class="btn-submit" id="btnActivate">激活账号</button>
+        <div class="acct-btns"><button class="btn-mini danger" id="btnPendingLogout">退出登录</button></div>
+      </div>
+      <div id="acctMember" style="display:none">
+        <div class="acct-status">
+          <span class="acct-badge ab-green">已激活成员</span>
+          <span class="acct-meta" id="memberMeta"></span>
+        </div>
+        <div class="must-chg" id="mustChgBanner" style="display:none">您正在使用管理员发放的临时密码，为保障账号安全，请立即修改密码。</div>
+        <div class="must-chg" id="sanctionBanner" style="display:none;background:#f9ece9;border-color:#e3c4bd;color:var(--red)"></div>
+        <p>您可以发帖、回复与点赞。请在「发新主题」时选择版块，署名默认使用您的昵称。</p>
+        <div class="acct-btns">
+          <button class="btn-mini" id="btnAppeal">申诉</button>
+          <button class="btn-mini" id="btnChangeNick">修改昵称</button>
+          <button class="btn-mini" id="btnChangePwd">修改密码</button>
+          <button class="btn-mini danger" id="btnMemberLogout">退出登录</button>
+        </div>
+      </div>
+      <p class="about-note">邀请码一码一号，激活后即失效；没有邀请码请联系论坛管理员获取。论坛还没有任何邀请码时，首位成员可留空邀请码直接激活，成为创始管理员。</p>
+    </div>
+    <div class="about-card" id="myAppealsCard" style="display:none">
+      <h2 class="serif">我的申诉</h2>
+      <div id="myAppealList"></div>
+      <p class="about-note">对禁言、封禁或删帖有异议可提交申诉，管理员会尽快处理并回复。</p>
+    </div>
+  </div>
+
+  <!-- SECTION: admin -->
+  <div class="about-panel" id="adminPanel">
+    <div class="about-card" id="adminLoginCard">
+      <h2 class="serif">管理员登录</h2>
+      <p>管理台仅对论坛管理员账号开放。登录后可生成/作废邀请码、置顶与删除帖子。普通成员请使用「我的账号」登录。</p>
+      <div class="field"><label>管理员邮箱</label><input id="admEmail" type="email" placeholder="管理员邮箱" autocomplete="username"></div>
+      <div class="field"><label>密码</label><input id="admPass" type="password" placeholder="管理员密码" autocomplete="current-password"></div>
+      <div class="form-err" id="admErr"></div>
+      <button class="btn-submit" id="btnAdmLogin">登录管理台</button>
+      <button class="link-forgot" id="btnAdmForgot" style="text-align:center;margin-top:10px">管理员忘记密码？紧急恢复</button>
+      <p class="about-note">管理员账号即论坛最早创建的账号；若尚无管理员，请先用注册流程创建第一个账号并激活，它就是首任管理员。管理员忘记密码可点上方「紧急恢复」，凭注册邮箱+昵称换发新账号。</p>
+    </div>
+    <div id="adminDash" style="display:none">
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">管理台</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-mini" id="btnAdmRefresh">刷新</button>
+            <button class="btn-mini danger" id="btnAdmLogout">退出登录</button>
+          </div>
+        </div>
+        <p class="acct-meta" id="admWho"></p>
+        <p class="about-note">只要不点「退出登录」，管理员登录态会一直保留（刷新页面、关闭重开均自动恢复）。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">账号总览 <span id="memberCount" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-mini" id="btnMembersRefresh">刷新</button>
+            <button class="btn-mini" id="btnExportMembers">导出 CSV</button>
+          </div>
+        </div>
+        <div id="memberList"></div>
+        <p class="admin-note">仅管理员可见全部账号信息。请妥善保管成员邮箱，勿在公开场合传播。可对成员禁言（最长 7 天）或永久封禁。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">生效中的处罚</h2>
+          <button class="btn-mini" id="btnSanctionsRefresh">刷新</button>
+        </div>
+        <div id="sanctionList"></div>
+        <p class="admin-note">禁言到期自动解除；也可手动「解除处罚」。永久封禁需通过申诉或手动解除。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">申诉处理</h2>
+          <button class="btn-mini" id="btnAppealsRefresh">刷新</button>
+        </div>
+        <div id="appealList"></div>
+        <p class="admin-note">「通过并解除处罚」会解除该用户当前生效的禁言/封禁；处理结论会回复给申诉人。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head"><h2 class="serif">邀请码生成</h2></div>
+        <div class="gen-row" style="margin-top:12px">
+          <div class="field"><label>生成数量（1–50）</label><input id="genCount" type="number" min="1" max="50" value="5"></div>
+          <div class="field"><label>备注（选填，如「2026 招新」）</label><input id="genNote" maxlength="30" placeholder="便于区分批次"></div>
+          <button class="btn-submit" id="btnGenCodes">随机生成邀请码</button>
+        </div>
+        <div class="form-err" id="genErr"></div>
+        <p class="about-note">邀请码格式 XXXX-XXXX-XXXX（12 位大写字母数字，已剔除易混淆字符），一码一号，被激活后即失效。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">邀请码列表</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-mini" id="btnCopyUnused">复制全部未用码</button>
+            <button class="btn-mini" id="btnExportCodes">导出 CSV</button>
+          </div>
+        </div>
+        <div id="codeList"></div>
+        <p class="admin-note">把未使用的邀请码发给新成员即可注册激活；作废后该码立即不可用。邀请码数据存于云端，仅登录用户可读取。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">密码找回申请</h2>
+          <button class="btn-mini" id="btnResetsRefresh">刷新</button>
+        </div>
+        <div id="resetList"></div>
+        <p class="admin-note">核实申请人身份后点「换发新账号」：系统自动创建新账号（继承昵称与激活状态），生成临时密码；请把新邮箱与临时密码通过申请人留下的联系方式发给对方，并提醒其登录后立即修改密码。原邮箱将不能再登录。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head">
+          <h2 class="serif">分区管理</h2>
+          <button class="btn-mini" id="btnCatsRefresh">刷新</button>
+        </div>
+        <div id="catList"></div>
+        <p class="admin-note">成员可自主创建分区（最多 20 个）；违规分区可在此删除，删除后该分区帖子归入「闲聊灌水」。默认四个分区不可删除。</p>
+      </div>
+      <div class="about-card">
+        <div class="admin-head"><h2 class="serif">帖子管理</h2></div>
+        <div id="adminPosts"></div>
+      </div>
+      <div class="about-card">
+        <h2 class="serif">独立小工具</h2>
+        <p>另附一个离线「邀请码生成器」网页小工具，双击即可随机生成同格式邀请码；如需让生成的码在本站生效，请在上方管理台生成（会自动写入云端）。</p>
+        <a class="btn-tool-link" href="邀请码生成器.html" target="_blank" rel="noopener">打开邀请码生成器小工具</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SECTION: footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <b class="serif">大学生生活论坛</b>
+        <p>分享生活，互助答疑。</p>
+        <p>内部讨论区，凭邀请码加入。</p>
+      </div>
+      <div class="foot-col">
+        <b class="serif">版块导航</b>
+        <button data-goto="all">全部帖子</button>
+        <button data-goto="talk">闲聊灌水</button>
+        <button data-goto="qa">求助问答</button>
+        <button data-goto="share">资源分享</button>
+        <button data-goto="notice">站务公告</button>
+      </div>
+      <div class="foot-col">
+        <b class="serif">账号与管理</b>
+        <button data-goto="account">我的账号 · 激活</button>
+        <button data-goto="admin">管理台 · 邀请码</button>
+        <p>没有邀请码？联系论坛管理员领取。</p>
+      </div>
+    </div>
+    <div class="foot-bottom">邀请码制内部论坛 · 内容云端共享 · 发帖需注册并激活 · 管理操作需管理员账号</div>
+  </div>
+</footer>
+
+<!-- SECTION: post modal -->
+<div class="modal-mask" id="postModal">
+  <div class="modal">
+    <h2 class="serif">发新主题 <button class="modal-close" id="btnClosePost" aria-label="关闭">×</button></h2>
+    <div class="field">
+      <label>版块（分区）</label>
+      <select id="fCat">
+        <option value="talk">闲聊灌水 · 日常与闲谈</option>
+        <option value="qa">求助问答 · 提问求助</option>
+        <option value="share">资源分享 · 资料与经验</option>
+        <option value="notice">站务公告 · 通知与公告</option>
+      </select>
+      <button class="btn-mini" id="btnNewCat" style="margin-top:8px">+ 创建新分区</button>
+    </div>
+    <div class="field"><label>署名</label><input id="fAuthor" maxlength="12" placeholder="默认使用账号昵称"></div>
+    <div class="field"><label>标题</label><input id="fTitle" maxlength="60" placeholder="一句话说清主题"></div>
+    <div class="field"><label>正文</label><textarea id="fBody" placeholder="正文内容……（至少 10 个字）"></textarea></div>
+    <div class="field">
+      <label>图片（选填，1 张，自动压缩，≤300KB）</label>
+      <input id="fImage" type="file" accept="image/*" style="padding:8px">
+      <div class="img-preview" id="imgPreview"><img id="imgPreviewImg" alt="图片预览"><button id="btnRemoveImage" type="button">移除图片</button></div>
+    </div>
+    <div class="form-err" id="formErr"></div>
+    <button class="btn-submit" id="btnSubmit">发 布</button>
+    <button class="btn-mini" id="btnSaveDraft" style="width:100%;margin-top:10px;min-height:42px">存入草稿箱（最多 5 篇）</button>
+  </div>
+</div>
+
+<!-- SECTION: auth modal -->
+<div class="modal-mask" id="authModal">
+  <div class="modal">
+    <h2 class="serif">论坛账号 <button class="modal-close" id="btnCloseAuth" aria-label="关闭">×</button></h2>
+    <div class="auth-switch">
+      <button id="swLogin" class="active">登 录</button>
+      <button id="swReg">注 册</button>
+    </div>
+    <div id="loginPane">
+      <p class="auth-tip">提示：修改密码或找回密码后，登录邮箱会变为新邮箱，请用新邮箱 + 新密码登录（原邮箱已停用）。</p>
+      <div class="field"><label>邮箱</label><input id="liEmail" type="email" placeholder="注册时使用的邮箱" autocomplete="username"></div>
+      <div class="field"><label>密码</label><input id="liPass" type="password" placeholder="密码" autocomplete="current-password"></div>
+      <button class="link-forgot" id="btnForgot">忘记密码？凭邮箱找回</button>
+      <div class="form-err" id="loginErr"></div>
+      <button class="btn-submit" id="btnLogin">登 录</button>
+    </div>
+    <div id="regPane" style="display:none">
+      <p class="auth-tip">注册需填写邀请码（向论坛管理员领取），注册成功后自动完成激活；若自动激活失败，可到「我的账号」手动输入邀请码激活。论坛尚无任何邀请码时，第一位注册者可留空邀请码直接激活，并自动成为管理员。</p>
+      <div class="field"><label>昵称</label><input id="regNick" maxlength="12" placeholder="论坛显示的名字"></div>
+      <div class="field"><label>邮箱</label><input id="regEmail" type="email" placeholder="用于登录的邮箱" autocomplete="username"></div>
+      <div class="field"><label>密码（至少 8 位）</label><input id="regPass" type="password" placeholder="设置登录密码" autocomplete="new-password"></div>
+      <div class="field"><label>确认密码</label><input id="regPass2" type="password" placeholder="再输入一次密码" autocomplete="new-password"></div>
+      <div class="field"><label>邀请码</label><input id="regCode" maxlength="32" placeholder="例如 K7QM-X2RD-9WTE" autocomplete="off" style="text-transform:uppercase"></div>
+      <div class="form-err" id="regErr"></div>
+      <button class="btn-submit" id="btnRegister">注册并激活</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: forgot modal -->
+<div class="modal-mask" id="forgotModal">
+  <div class="modal">
+    <h2 class="serif">找回密码 <button class="modal-close" id="btnCloseForgot" aria-label="关闭">×</button></h2>
+    <p class="auth-tip">输入注册时使用的邮箱提交找回申请。管理员核实后会为您换发新账号（继承昵称与激活状态），并把新邮箱和临时密码通过您留下的联系方式发给您；登录后需立即设置新密码。原邮箱将无法再登录。</p>
+    <div class="field"><label>注册邮箱</label><input id="fgEmail" type="email" placeholder="注册时使用的邮箱" autocomplete="username"></div>
+    <div class="field"><label>论坛昵称（选填，填写后新账号将沿用此昵称）</label><input id="fgNick" maxlength="12" placeholder="您在论坛显示的名字"></div>
+    <div class="field"><label>联系方式（选填，如微信/QQ/手机号，便于管理员发临时密码）</label><input id="fgNote" maxlength="60" placeholder="例如：微信 abc123"></div>
+    <div class="form-err" id="fgErr"></div>
+    <div class="form-ok" id="fgOk"></div>
+    <button class="btn-submit" id="btnForgotSubmit">提交找回申请</button>
+  </div>
+</div>
+
+<!-- SECTION: change password modal -->
+<div class="modal-mask" id="pwdModal">
+  <div class="modal">
+    <h2 class="serif">修改密码 <button class="modal-close" id="btnClosePwd" aria-label="关闭">×</button></h2>
+    <p class="auth-tip" id="pwdTip">请输入当前密码验证身份，然后设置新密码。修改成功后需使用新密码重新登录。</p>
+    <div class="field" id="pwdOldField"><label>当前密码</label><input id="pwdOld" type="password" placeholder="当前登录密码" autocomplete="current-password"></div>
+    <div class="field"><label>新密码（至少 8 位）</label><input id="pwdNew" type="password" placeholder="设置新密码" autocomplete="new-password"></div>
+    <div class="field"><label>确认新密码</label><input id="pwdNew2" type="password" placeholder="再输入一次新密码" autocomplete="new-password"></div>
+    <div class="field" id="pwdEmailField" style="display:none"><label>新登录邮箱</label><input id="pwdEmail" type="email" placeholder="用于今后登录的新邮箱" autocomplete="username"></div>
+    <div class="form-err" id="pwdErr"></div>
+    <div class="form-ok" id="pwdOk"></div>
+    <div class="reset-result" id="pwdResult" style="display:none"></div>
+    <button class="btn-submit" id="btnPwdSubmit">确认修改</button>
+  </div>
+</div>
+
+<!-- SECTION: notice modal -->
+<div class="modal-mask" id="noticeModal">
+  <div class="modal">
+    <h2 class="serif">新人必读 · 注册前请阅读 <button class="modal-close" id="btnCloseNotice" aria-label="关闭">×</button></h2>
+    <div class="notice-modal-body">
+      <h4>一、前辈踩过的坑（务必看完）</h4>
+      <ol>
+        <li><b>改密 / 找回密码后，登录邮箱会变成新邮箱</b>，原邮箱停用。登录要用「新邮箱 + 新密码」，用原邮箱会提示密码不正确。</li>
+        <li><b>填写新邮箱务必逐字核对</b>：曾有成员把 .com 打成 .ccom，新密码设在了打错的邮箱上，账号差点找不回。改密成功页会显示新账号信息，请立即复制保存。</li>
+        <li><b>管理员密码务必记牢</b>：创始时发放的 24 位紧急恢复令牌请抄写保存在安全处；忘记管理员密码时，凭「邮箱 + 昵称 + 令牌」走紧急恢复。</li>
+        <li>邀请码一码一号，激活后即失效；注册需邀请码，向管理员领取。</li>
+        <li>带「试用帖」标签的是系统示例帖，非真实成员发布。</li>
+      </ol>
+      <h4>二、社区守则（注册即视为同意）</h4>
+      <ol>
+        <li><b>严禁发布违法违规内容</b>：禁止反党反社会、危害国家安全、破坏社会稳定、煽动民族仇恨与对立的内容。</li>
+        <li>禁止色情、赌博、毒品、暴力恐怖、诈骗、传销等违法信息。</li>
+        <li>禁止人身攻击、侮辱诽谤、侵犯他人隐私；禁止发布他人个人信息。</li>
+        <li>转载内容请注明出处，尊重原创；理性讨论，友善交流。</li>
+        <li>违反守则的内容将被删除，情节严重者封禁账号，涉嫌违法的依法移交处理。</li>
+      </ol>
+    </div>
+    <div class="form-err" id="noticeErr"></div>
+    <button class="btn-submit" id="btnNoticeAgree">我已阅读并同意，继续注册</button>
+  </div>
+</div>
+
+<!-- SECTION: nickname modal -->
+<div class="modal-mask" id="nickModal">
+  <div class="modal">
+    <h2 class="serif">修改昵称 <button class="modal-close" id="btnCloseNick" aria-label="关闭">×</button></h2>
+    <p class="auth-tip" id="nickTip">昵称每 30 天可修改一次，修改后发帖署名默认使用新昵称。</p>
+    <div class="field"><label>新昵称（1–12 字）</label><input id="nickInput" maxlength="12" placeholder="输入新昵称"></div>
+    <div class="form-err" id="nickErr"></div>
+    <div class="form-ok" id="nickOk"></div>
+    <button class="btn-submit" id="btnNickSubmit">确认修改</button>
+  </div>
+</div>
+
+<!-- SECTION: new category modal -->
+<div class="modal-mask" id="catModal">
+  <div class="modal">
+    <h2 class="serif">创建新分区 <button class="modal-close" id="btnCloseCat" aria-label="关闭">×</button></h2>
+    <p class="auth-tip">创建后所有成员都能看到该分区并发帖。分区名 2–8 字，不得与现有分区重名，最多 20 个分区。请遵守社区守则。</p>
+    <div class="field"><label>分区名称（2–8 字）</label><input id="catName" maxlength="8" placeholder="例如：二手交易"></div>
+    <div class="form-err" id="catErr"></div>
+    <button class="btn-submit" id="btnCatSubmit">创建分区</button>
+  </div>
+</div>
+
+<!-- SECTION: appeal modal -->
+<div class="modal-mask" id="appealModal">
+  <div class="modal">
+    <h2 class="serif">提交申诉 <button class="modal-close" id="btnCloseAppeal" aria-label="关闭">×</button></h2>
+    <p class="auth-tip">对禁言、封禁或删帖处理有异议，请写明理由与诉求。管理员核实后会回复；恶意申诉可能加重处理。</p>
+    <div class="field"><label>申诉理由（至少 10 字）</label><textarea id="appealText" maxlength="500" placeholder="请说明情况、理由与诉求……"></textarea></div>
+    <div class="form-err" id="appealErr"></div>
+    <div class="form-ok" id="appealOk"></div>
+    <button class="btn-submit" id="btnAppealSubmit">提交申诉</button>
+  </div>
+</div>
+
+<!-- SECTION: sanction modal (admin) -->
+<div class="modal-mask" id="sanctionModal">
+  <div class="modal">
+    <h2 class="serif">账号处罚 <button class="modal-close" id="btnCloseSanction" aria-label="关闭">×</button></h2>
+    <p class="auth-tip" id="scTarget"></p>
+    <div class="field">
+      <label>处罚类型</label>
+      <select id="scKind">
+        <option value="mute">禁言（定时，最长 7 天）</option>
+        <option value="ban">永久封禁</option>
+      </select>
+    </div>
+    <div class="field" id="scDurField">
+      <label>禁言时长</label>
+      <select id="scDur">
+        <option value="3600000">1 小时</option>
+        <option value="21600000">6 小时</option>
+        <option value="86400000" selected>1 天</option>
+        <option value="259200000">3 天</option>
+        <option value="604800000">7 天（上限）</option>
+      </select>
+    </div>
+    <div class="field"><label>处罚原因（必填，会展示给被处罚用户）</label><textarea id="scReason" maxlength="200" placeholder="例如：发布违规内容，违反社区守则第 X 条"></textarea></div>
+    <div class="form-err" id="scErr"></div>
+    <button class="btn-submit" id="btnSanctionSubmit">确认处罚</button>
+  </div>
+</div>
+
+<!-- SECTION: appeal handle modal (admin) -->
+<div class="modal-mask" id="appealHandleModal">
+  <div class="modal">
+    <h2 class="serif">处理申诉 <button class="modal-close" id="btnCloseAppealHandle" aria-label="关闭">×</button></h2>
+    <p class="auth-tip" id="ahMeta"></p>
+    <div class="notice-modal-body" id="ahContent" style="max-height:200px"></div>
+    <div class="field"><label>回复内容（会展示给申诉人）</label><textarea id="ahReply" maxlength="300" placeholder="处理结论与说明……"></textarea></div>
+    <div class="form-err" id="ahErr"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-submit" id="btnAppealApprove" style="flex:1;min-width:180px;background:var(--green)">通过并解除处罚</button>
+      <button class="btn-submit" id="btnAppealReject" style="flex:1;min-width:180px;background:var(--red)">驳回申诉</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: admin recover modal -->
+<div class="modal-mask" id="recoverModal">
+  <div class="modal">
+    <h2 class="serif">管理员紧急恢复 <button class="modal-close" id="btnCloseRecover" aria-label="关闭">×</button></h2>
+    <p class="auth-tip">管理员忘记密码时使用。输入管理员的注册邮箱与昵称，核实一致后系统将换发一个新管理员账号（继承管理权限），并显示新邮箱与临时密码。原管理员邮箱将停用。请妥善保管新账号信息。</p>
+    <div class="field"><label>管理员注册邮箱</label><input id="rcEmail" type="email" placeholder="管理员注册时使用的邮箱" autocomplete="username"></div>
+    <div class="field"><label>管理员昵称（用于核实身份）</label><input id="rcNick" maxlength="12" placeholder="管理员在论坛显示的名字"></div>
+    <div class="form-err" id="rcErr"></div>
+    <div class="form-ok" id="rcOk"></div>
+    <div class="reset-result" id="rcNewAccount" style="display:none"></div>
+    <button class="btn-submit" id="btnRecoverSubmit">核实并换发新管理员账号</button>
+  </div>
+</div>
+
+<!-- SECTION: recovery token modal -->
+<div class="modal-mask" id="recoverTokenModal">
+  <div class="modal">
+    <h2 class="serif">请保存恢复令牌 <button class="modal-close" id="btnCloseToken" aria-label="关闭">×</button></h2>
+    <div class="reset-result" id="rcResult" style="display:block"></div>
+    <p class="auth-tip" style="margin-top:12px">此令牌是管理员忘记密码时的唯一自助恢复凭证，关闭后将不再显示。请立即抄写或复制保存到安全的地方。</p>
+    <button class="btn-submit" id="btnTokenSaved">我已保存，关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SECTION: templates -->
+<template id="postTpl">
+  <article class="post">
+    <div class="post-top">
+      <div class="avatar serif"></div>
+      <div class="who"><b class="p-author"></b><span class="p-time"></span></div>
+      <span class="pin-tag" hidden>置顶</span>
+      <span class="demo-tag" hidden>试用帖</span>
+      <span class="cat-tag"></span>
+    </div>
+    <h3 class="serif p-title"></h3>
+    <p class="body p-body"></p>
+    <div class="post-image p-image" style="display:none"><img alt="帖子图片"></div>
+    <div class="post-actions">
+      <button class="act a-like" data-action="like">♡ 赞同 <span class="like-n"></span></button>
+      <button class="act a-comment" data-action="comment">回复 <span class="cmt-n"></span></button>
+      <button class="act a-pin" data-action="pin" hidden>置顶</button>
+      <button class="act a-del danger" data-action="delpost" hidden>删除</button>
+    </div>
+    <div class="comments">
+      <div class="cmt-list"></div>
+      <div class="comment-form">
+        <input class="cmt-input" maxlength="200" placeholder="理性回复，友善交流…">
+        <button data-action="sendComment">发送</button>
+      </div>
+      <p class="comment-login-tip" hidden>登录并激活账号后即可回复。</p>
+    </div>
+  </article>
+</template>
+
+<template id="commentTpl">
+  <div class="comment"><b class="c-author"></b><span class="c-text"></span><span class="c-time"></span></div>
+</template>
+
+<template id="adminPostTpl">
+  <div class="admin-row">
+    <div class="ar-info"><b class="ar-title"></b><span class="ar-meta"></span></div>
+    <div class="ar-btns">
+      <button class="btn-adm ar-pin"></button>
+      <button class="btn-adm danger ar-del">删除</button>
+    </div>
+  </div>
+</template>
+
+<template id="draftTpl">
+  <div class="admin-row draft-row">
+    <div class="ar-info"><b class="dr-title"></b><span class="dr-meta"></span></div>
+    <div class="ar-btns">
+      <button class="btn-adm dr-edit">编辑</button>
+      <button class="btn-adm dr-publish">发布</button>
+      <button class="btn-adm danger dr-del">删除</button>
+    </div>
+  </div>
+</template>
+
+<template id="codeTpl">
+  <div class="code-item">
+    <code class="ci-code"></code>
+    <span class="ci-meta"></span>
+    <span class="ci-state"></span>
+    <span style="display:flex;gap:6px;flex:none">
+      <button class="btn-mini ci-copy">复制</button>
+      <button class="btn-mini danger ci-revoke">作废</button>
+    </span>
+  </div>
+</template>
+
+<template id="resetTpl">
+  <div class="admin-row reset-row">
+    <div class="ar-info">
+      <b class="rs-email"></b>
+      <span class="rs-meta"></span>
+      <div class="reset-result rs-result" style="display:none"></div>
+    </div>
+    <div class="ar-btns">
+      <button class="btn-adm rs-handle">换发新账号</button>
+      <button class="btn-adm danger rs-dismiss">驳回</button>
+    </div>
+  </div>
+</template>
+
+<script>
+/* SECTION: config */
+globalThis.__HSK_HBASE__ = Object.freeze({"url":"https://hsk-hbase.oray.com","key":"hsk_pub_YOUR_PUBLISHABLE_KEY","projectId":"p_YOUR_PROJECT_ID","sdk":"/sdk/v1/hsk-client.js"});
+
+/* SECTION: data */
+var CATS = {
+  talk:  {name:'闲聊灌水', cls:'cat-talk'},
+  qa:    {name:'求助问答', cls:'cat-qa'},
+  share: {name:'资源分享', cls:'cat-share'},
+  notice:{name:'站务公告', cls:'cat-notice'}
+};
+var CAT_FALLBACK = {wall:'talk', ziliao:'share', video:'share'};
+var AV_COLORS = ['#16233a','#2f7d5d','#8d3a4b','#b0731f','#4a3b6b','#2b5d6b','#a03123','#3d4a63'];
+
+function seedData(){
+  var now=Date.now(),H=3600e3;
+  function iso(ms){ return new Date(ms).toISOString(); }
+  return [
+    {cat:'notice',author:'论坛管理组',created_at:iso(now-1*H),likes:6,pinned:true,
+     title:'论坛改版公告：即日起实行邀请码注册制',
+     body:'本站已改版为大学生生活论坛。新版规：\n1. 浏览帖子无需登录，发帖、回复、点赞需注册并激活账号；\n2. 注册必须填写邀请码，一码一号，向管理员领取；\n3. 管理员可在管理台随机生成邀请码、置顶与删帖。\n欢迎大家把这里当成日常交流的主阵地。',
+     comments:[{author:'夜班编辑',content:'终于有正经论坛了，支持！'}]},
+    {cat:'talk',author:'吃瓜一号',created_at:iso(now-3*H),likes:12,
+     title:'本周好稿互评会改到周四晚，来聊聊你们带什么稿',
+     body:'原定周三的互评会与学院讲座撞期，顺延一天。大家准备带哪篇稿子上会？我打算把上周的食堂调查稿再磨一版，求轻拍。',
+     comments:[{author:'大二搬砖人',content:'带采访提纲去蹭经验。'}]},
+    {cat:'qa',author:'实习焦虑中',created_at:iso(now-8*H),likes:9,
+     title:'大三暑假实习，去报社还是去融媒体中心？',
+     body:'手上两个 offer：一个是传统都市报的深度报道部，一个是区级融媒体中心做短视频新闻。以后想走深度报道方向，但担心纸媒平台萎缩。学长学姐们怎么选？',
+     comments:[{author:'已毕业老学长',content:'想做深度就去深度部，第一份实习决定了你简历的方向标签。'}]},
+    {cat:'share',author:'理论课笔记侠',created_at:iso(now-26*H),likes:21,
+     title:'传播学概论 · 框架理论与议程设置辨析（复习向）',
+     body:'很多人把议程设置和框架理论混着答：议程设置管「想什么」（议题显著性），框架理论管「怎么想」（属性显著性与解读角度）。用近三年真题各配了两个案例，背之前先理解，答题不容易串。需要完整笔记的在楼下留言。',
+     comments:[{author:'考研搭子',content:'这个辨析太清楚了，去年简答题我就是混着写的。'}]}
+  ];
+}
+
+/* SECTION: state */
+var db=null;
+var currentUser=null;      // 云端认证用户 {id,email}
+var member=null;           // members 表本人记录 {nickname,activated,...}
+var isAdmin=false, adminEmail='';
+var bootstrapped=false;    // 本设备完成过首次管理员认领
+var posts=[], commentsByPost={}, myLikes={};
+var currentTab='all', query='';
+var inviteRows=[];
+var resetRows=[];
+var draftRows=[];
+var editingDraftId=null; // 非 null 时表示发帖弹窗正在编辑某草稿
+var mySanctions=[];   // 本人处罚记录
+var myAppeals=[];     // 本人申诉记录
+var appealRows=[];    // 管理员：全部申诉
+var sanctionRows=[];  // 管理员：全部处罚
+var sanctionTarget=null; // 管理员处罚目标成员
+var appealHandleTarget=null; // 管理员正在处理的申诉
+var openComments={};
+var BOOT_KEY='campuspress-forum-boot-v1';
+try{ bootstrapped=localStorage.getItem(BOOT_KEY)==='1'; }catch(e){}
+var voter='';
+try{ voter=localStorage.getItem('campuspress-voter-v4')||''; }catch(e){}
+
+function isMember(){ return !!(currentUser&&member&&member.activated); }
+function displayName(){ return (member&&member.nickname)|| (currentUser&&currentUser.email)||'成员'; }
+
+/* SECTION: utils */
+function $(s){ return document.querySelector(s); }
+function avColor(name){
+  var h=0; for(var i=0;i<name.length;i++){ h=(h*31+name.charCodeAt(i))>>>0; }
+  return AV_COLORS[h%AV_COLORS.length];
+}
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(function(){t.classList.remove('show');},2400);
+}
+function timeLabel(iso){
+  var t=new Date(iso); if(isNaN(t.getTime())) return '';
+  var diff=Date.now()-t.getTime();
+  function p(n){return n<10?'0'+n:''+n;}
+  if(diff>=0&&diff<3600e3) return Math.max(1,Math.floor(diff/60e3))+'分钟前';
+  if(diff>=0&&diff<86400e3) return Math.floor(diff/3600e3)+'小时前';
+  return (t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes());
+}
+function csvCell(v){
+  var s=String(v==null?'':v);
+  if(/[",\n\r]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function downloadCsv(filename,rows){
+  var text=rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
+  var blob=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function copyText(text,okMsg){
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast(okMsg||'已复制'); }
+    catch(e){ toast('复制失败，请手动选择复制'); }
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(okMsg||'已复制');},fallback);
+  }else fallback();
+}
+function normalizeCode(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function fmtCode(n){ return n.replace(/(.{4})(?=.)/g,'$1-'); }
+var PWD_ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+function randomTempPassword(){
+  var out='',buf=new Uint8Array(12);
+  if(globalThis.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf); }
+  else{ for(var i=0;i<12;i++) buf[i]=Math.floor(Math.random()*256); }
+  for(var j=0;j<12;j++){ out+=PWD_ALPHABET[buf[j]%PWD_ALPHABET.length]; }
+  return out;
+}
+function randomRecoveryToken(){
+  var out='',buf=new Uint8Array(24);
+  if(globalThis.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf); }
+  else{ for(var i=0;i<24;i++) buf[i]=Math.floor(Math.random()*256); }
+  for(var j=0;j<24;j++){ out+=CODE_ALPHABET[buf[j]%CODE_ALPHABET.length]; }
+  return out; // 24 位大写字母数字，剔除易混淆字符
+}
+function sha256Hex(str){
+  if(globalThis.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+    });
+  }
+  return Promise.resolve(null); // 不支持时返回 null，调用方降级
+}
+function authErrMsg(err){
+  if(!err) return '未知错误';
+  var map={
+    EMAIL_TAKEN:'该邮箱已注册，请直接登录',
+    INVALID_CREDENTIALS:'邮箱或密码不正确',
+    WEAK_PASSWORD:'密码强度不足，请至少 8 位并混合字母数字',
+    INVALID_EMAIL:'邮箱格式不正确',
+    AUTH_RATE_LIMITED:'尝试过于频繁，请稍后再试',
+    USER_DISABLED:'该账号已被禁用',
+    NETWORK_ERROR:'网络连接失败，请检查网络后重试',
+    POLICY_DENIED:'没有权限执行该操作',
+    UNKNOWN_TABLE:'云端数据表尚未初始化，请联系管理员完成建表'
+  };
+  return map[err.code]||err.message||'操作失败';
+}
+
+/* SECTION: invite core */
+var CODE_ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 剔除 0/O/1/I/L
+function randomCode(){
+  var out='';
+  var buf=new Uint8Array(12);
+  if(globalThis.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf); }
+  else{ for(var i=0;i<12;i++) buf[i]=Math.floor(Math.random()*256); }
+  for(var j=0;j<12;j++){ out+=CODE_ALPHABET[buf[j]%CODE_ALPHABET.length]; }
+  return out;
+}
+function findValidInvite(code){
+  // 先查后写：校验邀请码存在且未使用
+  return db.from('invite_codes').select('*').eq('code',code).limit(1).then(function(r){
+    if(r.error) return {error:r.error};
+    var row=(r.data&&r.data[0])||null;
+    if(!row) return {error:{message:'邀请码不存在，请核对后重试'}};
+    if(row.status==='used') return {error:{message:'该邀请码已被使用'}};
+    if(row.status!=='unused') return {error:{message:'该邀请码已作废'}};
+    return {row:row};
+  });
+}
+function consumeInvite(row,email){
+  return db.from('invite_codes').update({
+    status:'used', used_by:email, used_at:new Date().toISOString()
+  }).eq('id',row.id).eq('status','unused').then(function(r){
+    if(r.error) return {error:r.error};
+    if(!(r.data&&r.data.length)) return {error:{message:'该邀请码刚刚被他人使用，请更换邀请码'}};
+    return {ok:true};
+  });
+}
+function markActivated(code,onDone){
+  db.from('members').update({
+    activated:true, invite_code:code, activated_at:new Date().toISOString()
+  }).eq('user_id',currentUser.id).then(function(u){
+    if(u.error){ onDone(u.error); return; }
+    if(!(u.data&&u.data.length)){
+      // members 记录缺失时补建
+      return db.from('members').insert({
+        user_id:currentUser.id,email:currentUser.email,
+        nickname:(member&&member.nickname)||currentUser.email.split('@')[0],
+        activated:true,invite_code:code,activated_at:new Date().toISOString()
+      }).then(function(ins){
+        if(ins.error){ onDone(ins.error); return; }
+        member=(ins.data&&ins.data[0])||{nickname:currentUser.email.split('@')[0],activated:true};
+        onDone(null);
+      });
+    }
+    member=u.data[0];
+    onDone(null);
+  });
+}
+function activateWithCode(codeRaw,onDone){
+  var code=normalizeCode(codeRaw);
+  if(!code){
+    // 创始通道：云端还没有任何邀请码时，首位成员可免码激活并成为管理员
+    db.from('invite_codes').select('id').limit(1).then(function(r){
+      if(r.error){ onDone(r.error); return; }
+      if(r.data&&r.data.length){ onDone({message:'请填写邀请码（向管理员领取）'}); return; }
+      markActivated(null,onDone);
+    });
+    return;
+  }
+  if(code.length!==12){ onDone({message:'邀请码应为 12 位字母数字（格式 XXXX-XXXX-XXXX）'}); return; }
+  findValidInvite(code).then(function(v){
+    if(v.error){ onDone(v.error); return; }
+    return consumeInvite(v.row,currentUser.email).then(function(c){
+      if(c.error){ onDone(c.error); return; }
+      markActivated(code,onDone);
+    });
+  });
+}
+
+/* SECTION: cloud */
+function initDb(){
+  var cfg=globalThis.__HSK_HBASE__;
+  db=globalThis.hsk.createClient({url:cfg.url,key:cfg.key});
+}
+function loadCloud(){
+  $('#feedLoading').style.display='block';
+  $('#feedLoading').textContent='正在加载云端内容…';
+  var likeQuery;
+  if(currentUser){ likeQuery=db.from('likes').select('post_id,voter').eq('voter',currentUser.id).limit(1000); }
+  else{ likeQuery=Promise.resolve({data:[],error:null}); }
+  return Promise.all([
+    db.from('posts').select('*').order('created_at',{ascending:false}).limit(500),
+    db.from('comments').select('*').order('created_at',{ascending:true}).limit(1000),
+    likeQuery
+  ]).then(function(rs){
+    var err=rs[0].error||rs[1].error;
+    if(err){
+      $('#feedLoading').textContent='云端内容加载失败：'+authErrMsg(err)+'（点「刷新内容」重试）';
+      toast('云端连接失败，请刷新重试');
+      return;
+    }
+    posts=rs[0].data||[];
+    posts.forEach(function(p){ p.cat=CATS[p.cat]?p.cat:(CAT_FALLBACK[p.cat]||'talk'); });
+    commentsByPost={};
+    (rs[1].data||[]).forEach(function(c){
+      if(!commentsByPost[c.post_id]) commentsByPost[c.post_id]=[];
+      commentsByPost[c.post_id].push(c);
+    });
+    myLikes={};
+    (rs[2].data||[]).forEach(function(l){ myLikes[l.post_id]=true; });
+    posts.forEach(function(p){ p.comments=commentsByPost[p.id]||[]; });
+    $('#feedLoading').style.display='none';
+    renderFeed();
+    if(isAdmin){ renderAdmin(); loadCodes(); }
+  });
+}
+function seedIfEmpty(){
+  return db.from('posts').select('id').limit(1).then(function(r){
+    if(r.error) throw r.error;
+    if(r.data&&r.data.length) return;
+    var seeds=seedData();
+    var rows=seeds.map(function(s){
+      return {cat:s.cat,author:s.author,title:s.title,body:s.body,likes:s.likes,pinned:!!s.pinned,is_demo:true};
+    });
+    return db.from('posts').insert(rows).then(function(ir){
+      if(ir.error) throw ir.error;
+      var inserted=ir.data||[];
+      var cmts=[];
+      inserted.forEach(function(row,i){
+        var s=seeds[i];
+        if(s&&s.comments) s.comments.forEach(function(c){
+          cmts.push({post_id:row.id,author:c.author,content:c.content});
+        });
+      });
+      if(cmts.length) return db.from('comments').insert(cmts);
+    });
+  }).catch(function(){ /* 未登录时写入会被拒：忽略，登录后再补 */ });
+}
+function loadMember(){
+  if(!currentUser){ member=null; return Promise.resolve(); }
+  return db.from('members').select('*').eq('user_id',currentUser.id).limit(1).then(function(r){
+    member=(r.data&&r.data[0])||null;
+    if(!member){
+      // 查是否为换发的找回/恢复账号：是则继承昵称/激活状态并标记须改密
+      return db.from('password_resets').select('*').eq('new_email',currentUser.email).eq('status','done').limit(1).then(function(rr){
+        var reset=(rr.data&&rr.data[0])||null;
+        var isAdminRecover=!!(reset&&reset.note==='管理员紧急恢复');
+        var row={
+          user_id:currentUser.id,email:currentUser.email,
+          nickname:reset?(reset.nickname||currentUser.email.split('@')[0]):currentUser.email.split('@')[0],
+          activated:!!reset,
+          is_admin:isAdminRecover
+        };
+        if(reset){ row.must_change_password=true; row.activated_at=new Date().toISOString(); }
+        return db.from('members').insert(row).then(function(ins){
+          member=(ins.data&&ins.data[0])||null;
+          if(isAdminRecover){
+            // 恢复凭证表指向新管理员邮箱，沿用原令牌哈希（令牌不变，仍可再次恢复）
+            return db.from('admin_recovery').select('*').eq('email',reset.email).limit(1).then(function(ar){
+              var old=(ar.data&&ar.data[0])||null;
+              if(old){
+                return db.from('admin_recovery').update({email:currentUser.email,nickname:row.nickname}).eq('email',reset.email);
+              }
+            });
+          }
+        });
+      });
+    }
+  }).then(function(){
+    return loadMySanctions();
+  }).catch(function(){ member=null; });
+}
+function refreshAll(){
+  loadCloud();
+  if(currentUser){ loadMySanctions(); loadNotifications(); }
+  loadCategories();
+  if(isAdmin){ loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); }
+}
+
+/* SECTION: render */
+function renderStats(){
+  var c=0,l=0;
+  posts.forEach(function(p){ c+=p.comments.length; l+=(p.likes||0); });
+  $('#statPosts').textContent=posts.length;
+  $('#statComments').textContent=c;
+  $('#statLikes').textContent=l;
+}
+function visiblePosts(){
+  var list=posts.filter(function(p){
+    if(currentTab!=='all'&&CATS[currentTab]&&p.cat!==currentTab) return false;
+    if(query){
+      var hay=(p.title+' '+p.body+' '+p.author).toLowerCase();
+      if(hay.indexOf(query.toLowerCase())<0) return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if(!!a.pinned!==!!b.pinned) return a.pinned?-1:1;
+    return new Date(b.created_at)-new Date(a.created_at);
+  });
+  return list;
+}
+function renderFeed(){
+  var feed=$('#feed'); feed.textContent='';
+  var list=visiblePosts();
+  $('#emptyBox').style.display=(list.length||$('#feedLoading').style.display==='block')?'none':'block';
+  var tpl=$('#postTpl');
+  list.forEach(function(p){
+    var node=tpl.content.firstElementChild.cloneNode(true);
+    node.dataset.id=p.id;
+    var av=node.querySelector('.avatar');
+    av.textContent=String(p.author||'?').slice(0,1);
+    av.style.background=avColor(p.author||'?');
+    node.querySelector('.p-author').textContent=p.author;
+    node.querySelector('.p-time').textContent=timeLabel(p.created_at);
+    node.querySelector('.pin-tag').hidden=!p.pinned;
+    node.querySelector('.demo-tag').hidden=!p.is_demo;
+    var tag=node.querySelector('.cat-tag');
+    var cat=CATS[p.cat]||CATS.talk;
+    tag.textContent=cat.name;
+    tag.classList.add(cat.cls);
+    node.querySelector('.p-title').textContent=p.title;
+    node.querySelector('.p-body').textContent=p.body;
+    if(p.image_data&&/^data:image\//.test(p.image_data)){
+      var imgBox=node.querySelector('.p-image');
+      imgBox.style.display='block';
+      imgBox.querySelector('img').src=p.image_data;
+    }
+    var liked=!!myLikes[p.id];
+    var likeBtn=node.querySelector('.a-like');
+    likeBtn.classList.toggle('liked',liked);
+    likeBtn.firstChild.textContent=liked?'♥ 已赞 ':'♡ 赞同 ';
+    node.querySelector('.like-n').textContent=p.likes||0;
+    var cmts=p.comments||[];
+    node.querySelector('.cmt-n').textContent=cmts.length;
+    var cl=node.querySelector('.cmt-list');
+    cmts.forEach(function(c){
+      var cn=$('#commentTpl').content.firstElementChild.cloneNode(true);
+      cn.querySelector('.c-author').textContent=c.author;
+      cn.querySelector('.c-text').textContent=c.content;
+      cn.querySelector('.c-time').textContent=timeLabel(c.created_at);
+      cl.appendChild(cn);
+    });
+    if(openComments[p.id]) node.querySelector('.comments').classList.add('open');
+    if(!isMember()){
+      node.querySelector('.comment-form').style.display='none';
+      node.querySelector('.comment-login-tip').hidden=false;
+    }
+    var pinBtn=node.querySelector('.a-pin'), delBtn=node.querySelector('.a-del');
+    var canDel=isAdmin||(currentUser&&p.author_id&&p.author_id===currentUser.id);
+    pinBtn.hidden=!isAdmin; delBtn.hidden=!canDel;
+    pinBtn.textContent=p.pinned?'取消置顶':'置顶';
+    feed.appendChild(node);
+  });
+  renderStats();
+}
+function renderAccount(){
+  var guest=!currentUser, pending=!!currentUser&&!isMember(), ok=isMember();
+  $('#acctGuest').style.display=guest?'block':'none';
+  $('#acctPending').style.display=pending?'block':'none';
+  $('#acctMember').style.display=ok?'block':'none';
+  if(pending) $('#pendingEmail').textContent=currentUser.email;
+  if(ok){
+    $('#memberMeta').textContent='昵称：'+displayName()+' · 邮箱：'+currentUser.email;
+    $('#mustChgBanner').style.display=(member&&member.must_change_password)?'block':'none';
+    renderSanctionBanner();
+    loadMyAppeals();
+  }else{
+    $('#sanctionBanner').style.display='none';
+    $('#myAppealsCard').style.display='none';
+  }
+  $('#btnHeroAuth').textContent=guest?'注册 / 登录':(ok?'我的账号':'去激活账号');
+  $('#btnHeroAuth').onclick=function(){
+    if(guest) openAuth('reg');
+    else switchTab('account');
+  };
+}
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.classList.toggle('active',t.dataset.tab===tab);
+  });
+  var isAccount=tab==='account', isAdminTab=tab==='admin', isDrafts=tab==='drafts', isMessages=tab==='messages';
+  $('#accountPanel').classList.toggle('show',isAccount);
+  $('#adminPanel').classList.toggle('show',isAdminTab);
+  $('#draftsPanel').classList.toggle('show',isDrafts);
+  $('#messagesPanel').classList.toggle('show',isMessages);
+  var showFeed=!isAccount&&!isAdminTab&&!isDrafts&&!isMessages;
+  $('#feed').style.display=showFeed?'flex':'none';
+  $('#toolbar').style.display=showFeed?'flex':'none';
+  $('#syncNote').style.display=showFeed?'block':'none';
+  $('#sectionLabel').style.display=showFeed?'flex':'none';
+  $('#noticeCard').style.display=showFeed?'block':'none';
+  $('#emptyBox').style.display='none';
+  $('#sectionName').textContent=tab==='all'?'全部帖子':(CATS[tab]?CATS[tab].name:'');
+  if(showFeed){ loadCloud(); }
+  if(isAccount){ renderAccount(); }
+  if(isMessages){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadNotifications(); }
+  if(isDrafts){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadDrafts(); }
+  if(isAdminTab){ setAdminUI(); if(isAdmin){ renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); } }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* SECTION: feed interactions */
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab'); if(b) switchTab(b.dataset.tab);
+});
+document.querySelectorAll('[data-goto]').forEach(function(b){
+  b.addEventListener('click',function(){ switchTab(b.dataset.goto); });
+});
+$('#searchInput').addEventListener('input',function(){
+  query=this.value.trim(); renderFeed();
+});
+$('#btnRefresh').addEventListener('click',function(){
+  refreshAll(); toast('正在同步云端内容…');
+});
+function activeSanction(){
+  // 返回当前生效的处罚（封禁优先），禁言到期自动视为失效
+  var now=Date.now(),ban=null,mute=null;
+  (mySanctions||[]).forEach(function(s){
+    if(s.status!=='active') return;
+    if(s.kind==='ban'){ ban=s; return; }
+    if(s.kind==='mute'){
+      var exp=s.expires_at?new Date(s.expires_at).getTime():0;
+      if(!exp||exp>now){ if(!mute||exp>(mute.expires_at?new Date(mute.expires_at).getTime():0)) mute=s; }
+    }
+  });
+  return ban||mute||null;
+}
+function requireMember(){
+  if(!isMember()){
+    if(!currentUser){ toast('请先注册并激活账号'); openAuth('reg'); }
+    else{ toast('账号尚未激活，请先输入邀请码激活'); switchTab('account'); }
+    return false;
+  }
+  var sc=activeSanction();
+  if(sc){
+    if(sc.kind==='ban'){ toast('账号已被永久封禁，无法操作；如有异议请申诉'); }
+    else{ toast('账号禁言中（至 '+timeLabel(sc.expires_at)+'），暂不能发言；如有异议请申诉'); }
+    switchTab('account');
+    return false;
+  }
+  return true;
+}
+function toggleLike(p){
+  if(!requireMember()) return;
+  var liked=!!myLikes[p.id];
+  var newLikes=Math.max(0,(p.likes||0)+(liked?-1:1));
+  db.from('posts').update({likes:newLikes}).eq('id',p.id).then(function(r){
+    if(r.error){ toast('操作失败：'+authErrMsg(r.error)); return; }
+    if(liked){
+      return db.from('likes').delete().eq('post_id',p.id).eq('voter',currentUser.id).then(function(){
+        delete myLikes[p.id]; p.likes=newLikes; renderFeed();
+      });
+    }
+    return db.from('likes').insert({post_id:p.id,voter:currentUser.id}).then(function(lr){
+      if(lr.error){ toast('操作失败：'+authErrMsg(lr.error)); return; }
+      myLikes[p.id]=true; p.likes=newLikes; renderFeed();
+    });
+  });
+}
+function sendComment(p,art){
+  if(!requireMember()) return;
+  var input=art.querySelector('.cmt-input');
+  var text=input.value.trim();
+  if(!text){ toast('先写点什么再发送'); return; }
+  db.from('comments').insert({post_id:p.id,author:displayName(),content:text}).then(function(r){
+    if(r.error){ toast('回复发布失败：'+authErrMsg(r.error)); return; }
+    input.value='';
+    openComments[p.id]=true;
+    toast('回复已发布');
+    // 给帖主发消息（回复自己的帖子不发）
+    if(p.author_id&&p.author_id!==currentUser.id){
+      db.from('notifications').insert({
+        user_id:p.author_id,type:'reply',post_id:p.id,post_title:p.title,
+        from_name:displayName(),content:text.slice(0,100),read:false
+      });
+    }
+    loadCloud();
+  });
+}
+function togglePin(p){
+  db.from('posts').update({pinned:!p.pinned}).eq('id',p.id).then(function(r){
+    if(r.error||!(r.data&&r.data.length)){ toast('操作失败：需要管理员登录'); return; }
+    toast(p.pinned?'已取消置顶':'已置顶');
+    refreshAll();
+  });
+}
+function canDeletePost(p){
+  return isAdmin||(currentUser&&p.author_id&&p.author_id===currentUser.id);
+}
+function deletePost(p){
+  if(!canDeletePost(p)){ toast('只能删除自己发布的帖子'); return; }
+  if(!confirm('确定删除「'+p.title+'」？删除后不可恢复，其回复将不再展示。')) return;
+  db.from('posts').delete().eq('id',p.id).then(function(r){
+    if(r.error||!(r.data&&r.data.length)){ toast('删除失败：'+(r.error?authErrMsg(r.error):'无权限删除该帖')); return; }
+    toast('已删除');
+    refreshAll();
+  });
+}
+$('#feed').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-action]'); if(!btn) return;
+  var art=e.target.closest('.post'); if(!art) return;
+  var p=posts.find(function(x){return x.id===art.dataset.id;}); if(!p) return;
+  var act=btn.dataset.action;
+  if(act==='like'){ toggleLike(p); }
+  else if(act==='comment'){
+    openComments[p.id]=!openComments[p.id];
+    art.querySelector('.comments').classList.toggle('open',openComments[p.id]);
+    if(openComments[p.id]&&isMember()) art.querySelector('.cmt-input').focus();
+  }
+  else if(act==='sendComment'){ sendComment(p,art); }
+  else if(act==='pin'){ if(isAdmin) togglePin(p); }
+  else if(act==='delpost'){ deletePost(p); }
+});
+$('#feed').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.classList.contains('cmt-input')){
+    e.preventDefault();
+    e.target.parentElement.querySelector('[data-action="sendComment"]').click();
+  }
+});
+
+/* SECTION: post modal */
+function openPostModal(draft){
+  if(!requireMember()) return;
+  editingDraftId=draft?draft.id:null;
+  $('#fAuthor').value=displayName();
+  $('#fCat').value=draft?draft.cat:'talk';
+  $('#fTitle').value=draft?draft.title:'';
+  $('#fBody').value=draft?draft.body:'';
+  $('#formErr').textContent='';
+  $('#fImage').value=''; pendingImageData=null;
+  $('#imgPreview').style.display='none';
+  $('#btnSubmit').textContent=draft?'发布草稿':'发 布';
+  $('#postModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closePostModal(){ $('#postModal').classList.remove('show'); document.body.classList.remove('modal-open'); editingDraftId=null; }
+$('#btnOpenPost').addEventListener('click',function(){ openPostModal(); });
+$('#btnHeroPost').addEventListener('click',function(){ openPostModal(); });
+$('#btnClosePost').addEventListener('click',closePostModal);
+$('#postModal').addEventListener('click',function(e){ if(e.target===this) closePostModal(); });
+$('#btnSubmit').addEventListener('click',function(){
+  if(!requireMember()) return;
+  var cat=$('#fCat').value, author=$('#fAuthor').value.trim()||displayName(),
+      title=$('#fTitle').value.trim(), body=$('#fBody').value.trim();
+  var err=$('#formErr');
+  if(!title){ err.textContent='标题不能为空'; return; }
+  if(body.length<10){ err.textContent='正文至少写 10 个字'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='发布中…';
+  var fromDraft=editingDraftId;
+  db.from('posts').insert({cat:cat,author:author,author_id:currentUser.id,title:title,body:body,likes:0,pinned:false,is_demo:false,image_data:pendingImageData||null}).then(function(r){
+    btn.disabled=false; btn.textContent='发 布';
+    if(r.error){ err.textContent='发布失败：'+authErrMsg(r.error); return; }
+    // 发布成功后删除对应草稿
+    if(fromDraft){ db.from('drafts').delete().eq('id',fromDraft); }
+    $('#fTitle').value=''; $('#fBody').value='';
+    $('#fImage').value=''; pendingImageData=null; $('#imgPreview').style.display='none';
+    closePostModal();
+    toast('发布成功，全员可见');
+    if(!CATS[currentTab]||(currentTab!=='all'&&currentTab!==cat)) switchTab(cat);
+    else loadCloud();
+  });
+});
+// 存草稿：每人最多 5 篇
+$('#btnSaveDraft').addEventListener('click',function(){
+  if(!requireMember()) return;
+  var cat=$('#fCat').value, title=$('#fTitle').value.trim(), body=$('#fBody').value.trim();
+  var err=$('#formErr'); err.textContent='';
+  if(!title&&!body){ err.textContent='先写点标题或正文再存草稿'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='保存中…';
+  function finish(){ btn.disabled=false; btn.textContent='存入草稿箱（最多 5 篇）'; }
+  function doSave(){
+    if(editingDraftId){
+      db.from('drafts').update({cat:cat,title:title||'（无标题）',body:body||''}).eq('id',editingDraftId).then(function(r){
+        finish();
+        if(r.error){ err.textContent='保存失败：'+authErrMsg(r.error); return; }
+        closePostModal(); toast('草稿已更新'); loadDrafts();
+      });
+    }else{
+      db.from('drafts').insert({cat:cat,title:title||'（无标题）',body:body||''}).then(function(r){
+        finish();
+        if(r.error){ err.textContent='保存失败：'+authErrMsg(r.error); return; }
+        closePostModal(); toast('已存入草稿箱'); loadDrafts();
+      });
+    }
+  }
+  if(editingDraftId){ doSave(); return; }
+  // 新建前检查数量上限
+  db.from('drafts').select('id',{count:'exact'}).eq('user_id',currentUser.id).limit(1).then(function(r){
+    if(r.error){ finish(); err.textContent='检查草稿数量失败：'+authErrMsg(r.error); return; }
+    if((r.count||0)>=5){ finish(); err.textContent='草稿箱已满（最多 5 篇），请先发布或删除部分草稿'; return; }
+    doSave();
+  });
+});
+
+/* SECTION: drafts */
+function loadDrafts(){
+  if(!currentUser){ draftRows=[]; renderDrafts(); return; }
+  var box=$('#draftList'); box.textContent='加载中…';
+  db.from('drafts').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50).then(function(r){
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    draftRows=r.data||[];
+    renderDrafts();
+  });
+}
+function renderDrafts(){
+  var box=$('#draftList'); box.textContent='';
+  $('#draftCount').textContent='（'+draftRows.length+' / 5）';
+  if(!draftRows.length){
+    var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+    d.textContent='草稿箱是空的，点「+ 写新草稿」或在发帖时存草稿'; box.appendChild(d); return;
+  }
+  var tpl=$('#draftTpl');
+  draftRows.forEach(function(dr){
+    var node=tpl.content.firstElementChild.cloneNode(true);
+    node.dataset.id=dr.id;
+    node.querySelector('.dr-title').textContent=dr.title;
+    var cat=CATS[dr.cat]||CATS.talk;
+    node.querySelector('.dr-meta').textContent=cat.name+' · '+timeLabel(dr.created_at)+' · '+String(dr.body).slice(0,30)+(String(dr.body).length>30?'…':'');
+    box.appendChild(node);
+  });
+}
+$('#btnNewDraft').addEventListener('click',function(){ openPostModal(); });
+$('#draftList').addEventListener('click',function(e){
+  var row=e.target.closest('.draft-row'); if(!row) return;
+  var dr=draftRows.find(function(x){return x.id===row.dataset.id;}); if(!dr) return;
+  if(e.target.closest('.dr-edit')){ openPostModal(dr); }
+  else if(e.target.closest('.dr-publish')){ openPostModal(dr); }
+  else if(e.target.closest('.dr-del')){
+    if(!confirm('确定删除草稿「'+dr.title+'」？')) return;
+    db.from('drafts').delete().eq('id',dr.id).then(function(r){
+      if(r.error){ toast('删除失败：'+authErrMsg(r.error)); return; }
+      toast('草稿已删除'); loadDrafts();
+    });
+  }
+});
+
+/* SECTION: nickname */
+function nickCooldownLeft(){
+  if(!member||!member.nickname_changed_at) return 0;
+  var last=new Date(member.nickname_changed_at).getTime();
+  if(isNaN(last)) return 0;
+  var left=30*86400e3-(Date.now()-last);
+  return left>0?left:0;
+}
+function openChangeNick(){
+  if(!currentUser){ openAuth('login'); return; }
+  $('#nickErr').textContent=''; $('#nickOk').textContent='';
+  $('#nickInput').value=(member&&member.nickname)||'';
+  var left=nickCooldownLeft();
+  if(left>0){
+    var days=Math.ceil(left/86400e3);
+    $('#nickTip').textContent='昵称每 30 天可修改一次。您上次修改未满 30 天，还需等待约 '+days+' 天。';
+    $('#btnNickSubmit').disabled=true;
+  }else{
+    $('#nickTip').textContent='昵称每 30 天可修改一次，修改后发帖署名默认使用新昵称。';
+    $('#btnNickSubmit').disabled=false;
+  }
+  $('#nickModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closeNick(){ $('#nickModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnChangeNick').addEventListener('click',openChangeNick);
+$('#btnCloseNick').addEventListener('click',closeNick);
+$('#nickModal').addEventListener('click',function(e){ if(e.target===this) closeNick(); });
+$('#btnNickSubmit').addEventListener('click',function(){
+  if(!currentUser||!member){ closeNick(); openAuth('login'); return; }
+  var nn=$('#nickInput').value.trim();
+  var err=$('#nickErr'), ok=$('#nickOk'); err.textContent=''; ok.textContent='';
+  if(!nn){ err.textContent='昵称不能为空'; return; }
+  if(nn===member.nickname){ err.textContent='新昵称与当前昵称相同'; return; }
+  if(nickCooldownLeft()>0){ err.textContent='修改未满 30 天，暂不能再次修改'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='修改中…';
+  db.from('members').update({nickname:nn,nickname_changed_at:new Date().toISOString()}).eq('user_id',currentUser.id).then(function(r){
+    btn.disabled=false; btn.textContent='确认修改';
+    if(r.error||!(r.data&&r.data.length)){ err.textContent='修改失败：'+(r.error?authErrMsg(r.error):'无权限'); return; }
+    member=r.data[0];
+    ok.textContent='昵称已修改为「'+nn+'」，下次可修改时间为 30 天后。';
+    renderAccount(); renderFeed();
+    toast('昵称修改成功');
+  });
+});
+
+/* SECTION: sanctions & appeals (user) */
+function loadMySanctions(){
+  if(!currentUser){ mySanctions=[]; return Promise.resolve(); }
+  return db.from('sanctions').select('*').eq('user_id',currentUser.id).limit(100).then(function(r){
+    mySanctions=r.data||[];
+    renderSanctionBanner();
+  }).catch(function(){ mySanctions=[]; });
+}
+function renderSanctionBanner(){
+  var b=$('#sanctionBanner');
+  var sc=activeSanction();
+  if(!sc){ b.style.display='none'; b.textContent=''; return; }
+  b.style.display='block';
+  if(sc.kind==='ban'){
+    b.textContent='您的账号已被永久封禁。原因：'+sc.reason+'。如有异议，请点下方「申诉」。';
+  }else{
+    b.textContent='您的账号已被禁言，解除时间：'+timeLabel(sc.expires_at)+'。原因：'+sc.reason+'。禁言期间不能发帖、回复与点赞；如有异议请点「申诉」。';
+  }
+}
+function loadMyAppeals(){
+  if(!currentUser){ myAppeals=[]; renderMyAppeals(); return; }
+  db.from('appeals').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50).then(function(r){
+    myAppeals=r.data||[];
+    renderMyAppeals();
+  });
+}
+function renderMyAppeals(){
+  var card=$('#myAppealsCard'), box=$('#myAppealList');
+  if(!currentUser||!isMember()){ card.style.display='none'; return; }
+  card.style.display='block';
+  box.textContent='';
+  if(!myAppeals.length){
+    var d=document.createElement('div'); d.className='empty'; d.style.padding='20px 14px';
+    d.textContent='暂无申诉记录'; box.appendChild(d); return;
+  }
+  myAppeals.forEach(function(a){
+    var row=document.createElement('div'); row.className='admin-row';
+    var info=document.createElement('div'); info.className='ar-info';
+    var b=document.createElement('b');
+    b.textContent=a.status==='pending'?'【待处理】':(a.status==='approved'?'【已通过】':'【已驳回】');
+    var meta=document.createElement('span');
+    meta.textContent=timeLabel(a.created_at)+'提交 · '+String(a.content).slice(0,40)+(String(a.content).length>40?'…':'');
+    info.appendChild(b); info.appendChild(meta);
+    if(a.reply){
+      var rp=document.createElement('div'); rp.className='reset-result'; rp.style.marginTop='8px';
+      rp.textContent='管理员回复：'+a.reply;
+      info.appendChild(rp);
+    }
+    row.appendChild(info);
+    box.appendChild(row);
+  });
+}
+function openAppeal(){
+  if(!currentUser){ openAuth('login'); return; }
+  $('#appealErr').textContent=''; $('#appealOk').textContent='';
+  $('#appealText').value='';
+  $('#appealModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closeAppeal(){ $('#appealModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnAppeal').addEventListener('click',openAppeal);
+$('#btnCloseAppeal').addEventListener('click',closeAppeal);
+$('#appealModal').addEventListener('click',function(e){ if(e.target===this) closeAppeal(); });
+$('#btnAppealSubmit').addEventListener('click',function(){
+  if(!currentUser||!member){ closeAppeal(); openAuth('login'); return; }
+  var text=$('#appealText').value.trim();
+  var err=$('#appealErr'), ok=$('#appealOk'); err.textContent=''; ok.textContent='';
+  if(text.length<10){ err.textContent='申诉理由至少写 10 个字'; return; }
+  var sc=activeSanction();
+  var btn=this; btn.disabled=true; btn.textContent='提交中…';
+  db.from('appeals').insert({
+    email:currentUser.email,sanction_id:sc?sc.id:null,content:text,status:'pending'
+  }).then(function(r){
+    btn.disabled=false; btn.textContent='提交申诉';
+    if(r.error){ err.textContent='提交失败：'+authErrMsg(r.error); return; }
+    $('#appealText').value='';
+    ok.textContent='申诉已提交，管理员处理后会在这里回复，请留意「我的申诉」。';
+    toast('申诉已提交');
+    loadMyAppeals();
+  });
+});
+
+/* SECTION: auth modal */
+var noticeAgreed=false;
+function openNotice(onAgree){
+  $('#noticeErr').textContent='';
+  $('#noticeModal').classList.add('show'); document.body.classList.add('modal-open');
+  $('#noticeModal')._onAgree=onAgree||null;
+}
+function closeNotice(){ $('#noticeModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnCloseNotice').addEventListener('click',closeNotice);
+$('#noticeModal').addEventListener('click',function(e){ if(e.target===this) closeNotice(); });
+$('#btnNoticeAgree').addEventListener('click',function(){
+  noticeAgreed=true;
+  var cb=$('#noticeModal')._onAgree;
+  closeNotice();
+  if(typeof cb==='function') cb();
+});
+function openAuth(mode){
+  $('#loginErr').textContent=''; $('#regErr').textContent='';
+  setAuthMode(mode||'login');
+  $('#authModal').classList.add('show'); document.body.classList.add('modal-open');
+  // 进入注册时自动弹出必读公告（未同意过则弹）
+  if(mode==='reg'&&!noticeAgreed){
+    openNotice(function(){ /* 同意后停留在注册页 */ });
+  }
+}
+function closeAuth(){ $('#authModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+function setAuthMode(mode){
+  var reg=mode==='reg';
+  $('#swReg').classList.toggle('active',reg);
+  $('#swLogin').classList.toggle('active',!reg);
+  $('#regPane').style.display=reg?'block':'none';
+  $('#loginPane').style.display=reg?'none':'block';
+  if(reg&&!noticeAgreed){ openNotice(null); }
+}
+$('#swLogin').addEventListener('click',function(){ setAuthMode('login'); });
+$('#swReg').addEventListener('click',function(){ setAuthMode('reg'); });
+$('#btnCloseAuth').addEventListener('click',closeAuth);
+$('#authModal').addEventListener('click',function(e){ if(e.target===this) closeAuth(); });
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if($('#postModal').classList.contains('show')) closePostModal();
+    if($('#authModal').classList.contains('show')) closeAuth();
+  }
+});
+function afterAuth(){
+  return loadMember().then(function(){
+    renderAccount(); renderFeed(); setAdminUI();
+  });
+}
+$('#btnLogin').addEventListener('click',function(){
+  var email=$('#liEmail').value.trim(), pass=$('#liPass').value;
+  var err=$('#loginErr');
+  if(!email||!pass){ err.textContent='请输入邮箱和密码'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='登录中…';
+  db.auth.signInWithPassword({email:email,password:pass}).then(function(r){
+    btn.disabled=false; btn.textContent='登 录';
+    if(r.error){
+      var msg=authErrMsg(r.error);
+      if(r.error.code==='INVALID_CREDENTIALS'){
+        msg+='。若您近期修改过密码或找回过账号，请改用新邮箱 + 新密码登录（原邮箱已停用）。';
+      }
+      err.textContent=msg; return;
+    }
+    currentUser=(r.data&&r.data.user)||null;
+    $('#liPass').value='';
+    closeAuth();
+    afterAuth().then(function(){
+      if(isMember()) toast('登录成功，欢迎回来，'+displayName());
+      else{ toast('登录成功，账号待激活'); switchTab('account'); }
+    });
+  });
+});
+$('#btnRegister').addEventListener('click',function(){
+  var nick=$('#regNick').value.trim(), email=$('#regEmail').value.trim(),
+      pass=$('#regPass').value, pass2=$('#regPass2').value,
+      codeRaw=$('#regCode').value.trim();
+  var err=$('#regErr');
+  if(!noticeAgreed){ err.textContent='请先阅读并同意「新人必读」公告'; openNotice(null); return; }
+  if(!nick){ err.textContent='请填写昵称'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='请填写正确的邮箱'; return; }
+  if(pass.length<8){ err.textContent='密码至少 8 位'; return; }
+  if(pass!==pass2){ err.textContent='两次输入的密码不一致'; return; }
+  var code=normalizeCode(codeRaw);
+  if(code&&code.length!==12){ err.textContent='邀请码应为 12 位字母数字（格式 XXXX-XXXX-XXXX）'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='注册中…';
+  db.auth.signUp({email:email,password:pass}).then(function(r){
+    if(r.error){ btn.disabled=false; btn.textContent='注册并激活'; err.textContent=authErrMsg(r.error); return; }
+    currentUser=(r.data&&r.data.user)||null;
+    // 建立本人 members 记录（待激活）
+    return db.from('members').insert({
+      user_id:currentUser.id,email:currentUser.email,nickname:nick,activated:false
+    }).then(function(ins){
+      if(ins.error){
+        btn.disabled=false; btn.textContent='注册并激活';
+        err.textContent='账号已创建，但初始化资料失败：'+authErrMsg(ins.error)+'。请到「我的账号」登录后重试激活。';
+        return;
+      }
+      member=(ins.data&&ins.data[0])||{nickname:nick,activated:false};
+      // 注册即尝试用邀请码自动激活
+      activateWithCode(code,function(aerr){
+        btn.disabled=false; btn.textContent='注册并激活';
+        if(aerr){
+          closeAuth();
+          renderAccount();
+          toast('注册成功，但激活失败：'+authErrMsg(aerr));
+          switchTab('account');
+          $('#actCode').value=codeRaw;
+          $('#actErr').textContent=authErrMsg(aerr)+'。可更换邀请码后重新激活。';
+          return;
+        }
+        $('#regPass').value=''; $('#regPass2').value=''; $('#regCode').value='';
+        closeAuth();
+        renderAccount(); renderFeed(); setAdminUI();
+        toast('注册并激活成功，欢迎加入，'+nick);
+        maybeBootstrapAdmin();
+      });
+    });
+  });
+});
+
+/* SECTION: account panel */
+$('#btnAcctReg').addEventListener('click',function(){ openAuth('reg'); });
+$('#btnAcctLogin').addEventListener('click',function(){ openAuth('login'); });
+$('#btnActivate').addEventListener('click',function(){
+  if(!currentUser){ openAuth('login'); return; }
+  var err=$('#actErr'); err.textContent='';
+  var btn=this; btn.disabled=true; btn.textContent='激活中…';
+  activateWithCode($('#actCode').value,function(aerr){
+    btn.disabled=false; btn.textContent='激活账号';
+    if(aerr){ err.textContent=authErrMsg(aerr); return; }
+    $('#actCode').value='';
+    renderAccount(); renderFeed(); setAdminUI();
+    toast('激活成功，现在可以发帖与回复了');
+    maybeBootstrapAdmin();
+  });
+});
+function doLogout(msg){
+  db.auth.signOut().then(function(){
+    currentUser=null; member=null; isAdmin=false; adminEmail=''; myLikes={};
+    renderAccount(); renderFeed(); setAdminUI();
+    toast(msg||'已退出登录');
+  });
+}
+$('#btnPendingLogout').addEventListener('click',function(){ doLogout(); });
+$('#btnMemberLogout').addEventListener('click',function(){ doLogout(); });
+
+/* SECTION: forgot password */
+function openForgot(){
+  $('#fgErr').textContent=''; $('#fgOk').textContent='';
+  $('#fgEmail').value=$('#liEmail').value.trim();
+  $('#forgotModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closeForgot(){ $('#forgotModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnForgot').addEventListener('click',function(){ closeAuth(); openForgot(); });
+$('#btnCloseForgot').addEventListener('click',closeForgot);
+$('#forgotModal').addEventListener('click',function(e){ if(e.target===this) closeForgot(); });
+$('#btnForgotSubmit').addEventListener('click',function(){
+  var email=$('#fgEmail').value.trim().toLowerCase(), note=$('#fgNote').value.trim(),
+      nick=$('#fgNick').value.trim();
+  var err=$('#fgErr'), ok=$('#fgOk');
+  err.textContent=''; ok.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='请填写正确的注册邮箱'; return; }
+  // 本地防重复：同邮箱 24 小时内已提交过则直接拦截（匿名不可读表，无法服务端查重）
+  var FG_KEY='campuspress-forgot-v1';
+  try{
+    var sent=JSON.parse(localStorage.getItem(FG_KEY)||'{}');
+    if(sent[email]&&(Date.now()-sent[email])<86400e3){
+      ok.textContent='该邮箱 24 小时内已提交过找回申请，请耐心等待管理员处理，勿重复提交。';
+      return;
+    }
+  }catch(e){}
+  var btn=this; btn.disabled=true; btn.textContent='提交中…';
+  db.from('password_resets').insert({email:email,nickname:nick||null,note:note||null,status:'pending'}).then(function(ins){
+    btn.disabled=false; btn.textContent='提交找回申请';
+    if(ins.error){ err.textContent='提交失败：'+authErrMsg(ins.error); return; }
+    try{
+      var sent2=JSON.parse(localStorage.getItem(FG_KEY)||'{}');
+      sent2[email]=Date.now();
+      localStorage.setItem(FG_KEY,JSON.stringify(sent2));
+    }catch(e){}
+    $('#fgNote').value=''; $('#fgNick').value='';
+    ok.textContent='申请已提交。管理员核实后会通过您留下的联系方式发放新邮箱与临时密码，请留意消息。';
+    toast('找回申请已提交');
+  });
+});
+
+/* SECTION: change password */
+// 平台无「原邮箱改密」接口，改密通过「换发新账号 + 继承身份」实现：
+// 验证当前密码 → 以新邮箱新密码注册 → 继承昵称/激活状态 → 历史帖子署名归属迁移 → 登出旧账号。
+function openChangePwd(){
+  if(!currentUser){ openAuth('login'); return; }
+  $('#pwdErr').textContent=''; $('#pwdOk').textContent='';
+  $('#pwdOld').value=''; $('#pwdNew').value=''; $('#pwdNew2').value=''; $('#pwdEmail').value='';
+  $('#pwdResult').style.display='none'; $('#pwdResult').innerHTML='';
+  $('#btnPwdSubmit').style.display='block';
+  var forced=!!(member&&member.must_change_password);
+  $('#pwdOldField').style.display=forced?'none':'block';
+  $('#pwdEmailField').style.display='block';
+  $('#pwdTip').textContent=forced
+    ?'您正在使用管理员发放的临时密码。请设置一个新密码并填写一个今后登录用的新邮箱，提交后即完成改密（昵称与激活状态保留）。'
+    :'请输入当前密码验证身份，设置新密码并填写一个新登录邮箱。因平台限制，改密将换发新账号（昵称、激活状态与历史帖子归属保留），原邮箱今后无法登录。';
+  $('#pwdModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closePwd(){ $('#pwdModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnChangePwd').addEventListener('click',openChangePwd);
+$('#btnClosePwd').addEventListener('click',closePwd);
+$('#pwdModal').addEventListener('click',function(e){ if(e.target===this) closePwd(); });
+function migrateIdentity(oldUid,newUid,newEmail,nick,onDone){
+  // 历史帖子归属迁移到新账号（署名不变），再清理旧账号资料
+  db.from('posts').update({author_id:newUid}).eq('author_id',oldUid).then(function(){
+    return db.from('members').delete().eq('user_id',oldUid);
+  }).then(function(){
+    onDone();
+  }).catch(function(){ onDone(); });
+}
+$('#btnPwdSubmit').addEventListener('click',function(){
+  if(!currentUser){ closePwd(); openAuth('login'); return; }
+  var old=$('#pwdOld').value, np=$('#pwdNew').value, np2=$('#pwdNew2').value,
+      newEmail=$('#pwdEmail').value.trim().toLowerCase();
+  var err=$('#pwdErr'), ok=$('#pwdOk'); err.textContent=''; ok.textContent='';
+  var forced=!!(member&&member.must_change_password);
+  if(!forced&&!old){ err.textContent='请输入当前密码'; return; }
+  if(np.length<8){ err.textContent='新密码至少 8 位'; return; }
+  if(np!==np2){ err.textContent='两次输入的新密码不一致'; return; }
+  if(!forced&&np===old){ err.textContent='新密码不能与当前密码相同'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)){ err.textContent='请填写正确的新登录邮箱'; return; }
+  if(newEmail===currentUser.email){ err.textContent='新邮箱不能与当前邮箱相同（平台不支持原邮箱改密）'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='修改中…';
+  function finish(){ btn.disabled=false; btn.textContent='确认修改'; }
+  function doChange(){
+    var oldUid=currentUser.id, oldEmail=currentUser.email,
+        nick=(member&&member.nickname)||displayName(),
+        wasActivated=!!(member&&member.activated),
+        wasAdmin=!!(member&&member.is_admin)||isAdmin,
+        inviteCode=(member&&member.invite_code)||null;
+    db.auth.signUp({email:newEmail,password:np}).then(function(r){
+      if(r.error){ finish(); err.textContent='换发新账号失败：'+authErrMsg(r.error); return; }
+      var nu=(r.data&&r.data.user)||null;
+      if(!nu){ finish(); err.textContent='换发新账号失败：未返回用户信息'; return; }
+      // 继承身份：新账号资料沿用昵称、激活状态与管理员身份
+      db.from('members').insert({
+        user_id:nu.id,email:newEmail,nickname:nick,activated:wasActivated,
+        invite_code:inviteCode,activated_at:wasActivated?new Date().toISOString():null,
+        must_change_password:false,is_admin:wasAdmin
+      }).then(function(ins){
+        if(ins.error){ finish(); err.textContent='新账号已创建但资料初始化失败：'+authErrMsg(ins.error); return; }
+        currentUser=nu; member=(ins.data&&ins.data[0])||{nickname:nick,activated:wasActivated,is_admin:wasAdmin};
+        // 管理员改密：恢复凭证表同步指向新邮箱（令牌不变，仍可紧急恢复）
+        if(wasAdmin){
+          db.from('admin_recovery').update({email:newEmail,nickname:nick}).eq('email',oldEmail);
+        }
+        migrateIdentity(oldUid,nu.id,newEmail,nick,function(){
+          finish();
+          $('#pwdOld').value=''; $('#pwdNew').value=''; $('#pwdNew2').value=''; $('#pwdEmail').value='';
+          ok.textContent='密码修改成功！今后必须使用下面的新邮箱 + 新密码登录，原邮箱已停用。';
+          // 醒目展示新账号信息，可一键复制，避免用错邮箱登录
+          var box=$('#pwdResult'); box.style.display='block'; box.innerHTML='';
+          var t1=document.createElement('div'); t1.textContent='新登录邮箱：'+newEmail;
+          var t2=document.createElement('div'); t2.textContent='新密码：';
+          var cd=document.createElement('code'); cd.textContent=np; t2.appendChild(cd);
+          var cp=document.createElement('button'); cp.className='btn-mini'; cp.textContent='复制新邮箱+新密码'; cp.style.marginTop='6px';
+          cp.addEventListener('click',function(){ copyText('新登录邮箱：'+newEmail+'\n新密码：'+np,'已复制，请妥善保存'); });
+          var tip=document.createElement('div'); tip.style.marginTop='8px'; tip.textContent='重要：登录时邮箱要填上面的新邮箱，不再是原邮箱。建议现在就复制保存。';
+          box.appendChild(t1); box.appendChild(t2); box.appendChild(cp); box.appendChild(tip);
+          // 预填登录框为新邮箱，关闭改密弹窗后直接登录
+          $('#liEmail').value=newEmail;
+          $('#btnPwdSubmit').style.display='none';
+          renderAccount(); renderFeed(); setAdminUI();
+          toast('密码已修改，请用新邮箱登录');
+        });
+      });
+    });
+  }
+  if(forced){ doChange(); return; }
+  db.auth.signInWithPassword({email:currentUser.email,password:old}).then(function(r){
+    if(r.error){ finish(); err.textContent='当前密码不正确：'+authErrMsg(r.error); return; }
+    doChange();
+  });
+});
+
+/* SECTION: admin recovery */
+function openRecover(){
+  $('#rcErr').textContent=''; $('#rcOk').textContent='';
+  $('#rcEmail').value=''; $('#rcNick').value='';
+  $('#rcNewAccount').style.display='none'; $('#rcNewAccount').innerHTML='';
+  $('#btnRecoverSubmit').style.display='block';
+  $('#recoverModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closeRecover(){ $('#recoverModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnAdmForgot').addEventListener('click',function(){ openRecover(); });
+$('#btnCloseRecover').addEventListener('click',closeRecover);
+$('#recoverModal').addEventListener('click',function(e){ if(e.target===this) closeRecover(); });
+$('#btnCloseToken').addEventListener('click',function(){ $('#recoverTokenModal').classList.remove('show'); document.body.classList.remove('modal-open'); });
+$('#btnTokenSaved').addEventListener('click',function(){ $('#recoverTokenModal').classList.remove('show'); document.body.classList.remove('modal-open'); });
+$('#recoverTokenModal').addEventListener('click',function(e){ if(e.target===this){ this.classList.remove('show'); document.body.classList.remove('modal-open'); } });
+$('#btnRecoverSubmit').addEventListener('click',function(){
+  var email=$('#rcEmail').value.trim().toLowerCase(), nick=$('#rcNick').value.trim();
+  var err=$('#rcErr'), ok=$('#rcOk'); err.textContent=''; ok.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='请填写管理员注册邮箱'; return; }
+  if(!nick){ err.textContent='请填写管理员昵称'; return; }
+  var token=prompt('请输入管理员紧急恢复令牌（24 位，创始时发放）：');
+  if(!token){ return; }
+  token=token.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(token.length!==24){ err.textContent='恢复令牌应为 24 位字母数字'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='核实中…';
+  function finish(){ btn.disabled=false; btn.textContent='核实并换发新管理员账号'; }
+  sha256Hex(token).then(function(hash){
+    if(!hash){ finish(); err.textContent='当前浏览器不支持安全哈希，无法核实令牌'; return; }
+    // 读恢复凭证表（公开读哈希），比对邮箱+昵称+令牌哈希
+    return db.from('admin_recovery').select('*').eq('email',email).limit(5).then(function(r){
+      if(r.error){ finish(); err.textContent='核实失败：'+authErrMsg(r.error); return; }
+      var match=(r.data||[]).find(function(x){return x.token_hash===hash&&x.nickname===nick&&x.is_admin;});
+      if(!match){ finish(); err.textContent='邮箱、昵称或恢复令牌不匹配，无法恢复。请核对后重试。'; return; }
+      // 核实通过：匿名换发新管理员账号
+      var newEmail='admin_'+Date.now().toString(36)+'@forum.local';
+      var tempPwd=randomTempPassword();
+      var cfg=globalThis.__HSK_HBASE__;
+      return fetch(String(cfg.url).replace(/\/+$/,'')+'/v1/auth/signup',{
+        method:'POST',
+        headers:{'X-HSK-Key':cfg.key,'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({email:newEmail,password:tempPwd})
+      }).then(function(resp){ return resp.text().then(function(t){ var d=null;try{d=t?JSON.parse(t):null;}catch(e){} return {status:resp.status,data:d}; }); }).then(function(sr){
+        if(sr.status!==201||!(sr.data&&sr.data.user)){ finish(); err.textContent='换发失败：'+authErrMsg(sr.data&&sr.data.error); return; }
+        var nu=sr.data.user;
+        // 写一条找回记录，供新账号首登继承管理员身份（is_admin 通过 nickname 前缀标记不可靠，改用专用标记）
+        // 这里直接写 password_resets 并在 loadMember 中识别 admin_ 邮箱前缀 + 恢复记录继承管理员
+        return db.from('password_resets').insert({
+          email:email,nickname:nick,note:'管理员紧急恢复',status:'done',
+          new_email:newEmail,temp_password:tempPwd,handled_by:'紧急恢复通道',handled_at:new Date().toISOString()
+        }).then(function(){
+          // 更新恢复凭证表指向新邮箱（需登录，匿名会被拒；改为新账号首登时自行更新）
+          finish();
+          var box=$('#rcNewAccount'); box.style.display='block'; box.innerHTML='';
+          var t1=document.createElement('div'); t1.textContent='新管理员邮箱：'+newEmail;
+          var t2=document.createElement('div'); t2.textContent='临时密码：';
+          var cd=document.createElement('code'); cd.textContent=tempPwd; t2.appendChild(cd);
+          var cp=document.createElement('button'); cp.className='btn-mini'; cp.textContent='复制账号信息'; cp.style.marginTop='6px';
+          cp.addEventListener('click',function(){ copyText('新管理员邮箱：'+newEmail+'\n临时密码：'+tempPwd,'已复制'); });
+          var tip=document.createElement('div'); tip.style.marginTop='8px'; tip.textContent='请用新邮箱与临时密码登录管理台，登录后立即修改密码。原邮箱已停用。';
+          box.appendChild(t1); box.appendChild(t2); box.appendChild(cp); box.appendChild(tip);
+          ok.textContent='恢复成功！新管理员账号已生成。';
+          toast('管理员账号已换发，请保存新账号信息');
+        });
+      });
+    });
+  }).catch(function(){ finish(); err.textContent='恢复失败：网络错误，请重试'; });
+});
+
+/* SECTION: admin */
+function setAdminUI(){
+  $('#adminLoginCard').style.display=isAdmin?'none':'block';
+  $('#adminDash').style.display=isAdmin?'block':'none';
+  if(isAdmin) $('#admWho').textContent='当前管理员：'+adminEmail+' · 可生成邀请码、置顶与删帖';
+}
+function maybeBootstrapAdmin(){
+  // 首个激活的账号自动成为管理员（每台设备只认领一次，避免多管理员）
+  if(bootstrapped||!isMember()||isAdmin) return;
+  db.from('invite_codes').select('id').limit(1).then(function(r){
+    if(r.error) return;
+    if(r.data&&r.data.length) return; // 已有邀请码说明已有管理员
+    return db.from('invite_codes').insert({
+      code:randomCode(),status:'unused',batch:'创始礼包',note:'首位成员自动晋升管理员，附赠 5 枚邀请码',used_by:null,used_at:null
+    }).then(function(first){
+      if(first.error) return;
+      var rows=[];
+      for(var i=0;i<4;i++) rows.push({code:randomCode(),status:'unused',batch:'创始礼包',note:null,used_by:null,used_at:null});
+      return db.from('invite_codes').insert(rows).then(function(){
+        try{ localStorage.setItem(BOOT_KEY,'1'); }catch(e){}
+        bootstrapped=true;
+        isAdmin=true; adminEmail=currentUser.email;
+        setAdminUI(); loadCodes();
+        toast('您是首位激活成员，已自动成为管理员，管理台已解锁');
+        // 标记成员记录为管理员
+        db.from('members').update({is_admin:true}).eq('user_id',currentUser.id);
+        if(member) member.is_admin=true;
+        // 生成管理员紧急恢复令牌：哈希存云端，令牌明文仅此次显示，请管理员妥善保存
+        var token=randomRecoveryToken();
+        sha256Hex(token).then(function(hash){
+          if(!hash) return;
+          db.from('admin_recovery').insert({
+            email:currentUser.email,nickname:(member&&member.nickname)||displayName(),
+            token_hash:hash,is_admin:true
+          }).then(function(){
+            showRecoveryToken(token);
+          });
+        });
+      });
+    });
+  });
+}
+function showRecoveryToken(token){
+  var box=$('#rcResult');
+  box.style.display='block';
+  box.innerHTML='';
+  var t=document.createElement('div');
+  t.textContent='您的管理员紧急恢复令牌（仅此一次显示，请立即抄写保存，忘记密码时凭它恢复）：';
+  var cd=document.createElement('code'); cd.textContent=token; cd.style.display='block'; cd.style.margin='8px 0'; cd.style.fontSize='16px';
+  var cp=document.createElement('button'); cp.className='btn-mini'; cp.textContent='复制令牌';
+  cp.addEventListener('click',function(){ copyText(token,'恢复令牌已复制，请妥善保存'); });
+  box.appendChild(t); box.appendChild(cd); box.appendChild(cp);
+  toast('已生成管理员恢复令牌，请抄写保存');
+  // 用独立提示弹窗展示，不复用恢复输入弹窗
+  $('#recoverTokenModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+$('#btnAdmLogin').addEventListener('click',function(){
+  var email=$('#admEmail').value.trim(), pass=$('#admPass').value;
+  var err=$('#admErr');
+  if(!email||!pass){ err.textContent='请输入邮箱和密码'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='登录中…';
+  db.auth.signInWithPassword({email:email,password:pass}).then(function(r){
+    btn.disabled=false; btn.textContent='登录管理台';
+    if(r.error){ err.textContent=authErrMsg(r.error); return; }
+    currentUser=(r.data&&r.data.user)||null;
+    $('#admPass').value='';
+    loadMember().then(function(){
+      // 校验管理员身份：成员标记 is_admin，或邮箱在恢复凭证表中
+      function grant(){
+        isAdmin=true; adminEmail=currentUser.email;
+        err.textContent='';
+        setAdminUI(); renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); renderFeed(); renderAccount();
+        toast('管理员登录成功');
+        if(!isMember()) toast('提示：该账号尚未激活，发帖前请先在「我的账号」激活');
+      }
+      if(member&&member.is_admin){ grant(); return; }
+      db.from('admin_recovery').select('email').eq('email',currentUser.email).eq('is_admin',true).limit(1).then(function(ar){
+        if(ar.data&&ar.data.length){
+          // 恢复表认可：补标记成员 is_admin
+          if(member) db.from('members').update({is_admin:true}).eq('user_id',currentUser.id);
+          grant(); return;
+        }
+        err.textContent='该账号不是管理员，无法登录管理台。普通成员请用「我的账号」登录。';
+        db.auth.signOut(); currentUser=null; member=null; renderAccount(); renderFeed();
+      });
+    });
+  });
+});
+$('#btnAdmLogout').addEventListener('click',function(){ doLogout('已退出管理台'); });
+$('#btnAdmRefresh').addEventListener('click',function(){ refreshAll(); toast('正在同步…'); });
+function renderAdmin(){
+  var box=$('#adminPosts'); box.textContent='';
+  var tpl=$('#adminPostTpl');
+  var list=posts.slice().sort(function(a,b){
+    if(!!a.pinned!==!!b.pinned) return a.pinned?-1:1;
+    return new Date(b.created_at)-new Date(a.created_at);
+  });
+  if(!list.length){
+    var d=document.createElement('div'); d.className='empty'; d.textContent='暂无帖子';
+    box.appendChild(d); return;
+  }
+  list.forEach(function(p){
+    var node=tpl.content.firstElementChild.cloneNode(true);
+    node.dataset.id=p.id;
+    node.querySelector('.ar-title').textContent=(p.pinned?'【置顶】':'')+(p.is_demo?'【试用帖】':'')+p.title;
+    var cat=CATS[p.cat]||CATS.talk;
+    node.querySelector('.ar-meta').textContent=cat.name+' · '+p.author+' · '+timeLabel(p.created_at)+' · 赞同 '+(p.likes||0)+' · 回复 '+(p.comments?p.comments.length:0);
+    node.querySelector('.ar-pin').textContent=p.pinned?'取消置顶':'置顶';
+    box.appendChild(node);
+  });
+}
+$('#adminPosts').addEventListener('click',function(e){
+  var row=e.target.closest('.admin-row'); if(!row) return;
+  var p=posts.find(function(x){return x.id===row.dataset.id;}); if(!p) return;
+  if(e.target.closest('.ar-pin')) togglePin(p);
+  else if(e.target.closest('.ar-del')) deletePost(p);
+});
+
+/* SECTION: invite admin */
+function loadCodes(){
+  if(!isAdmin) return;
+  var box=$('#codeList'); box.textContent='加载中…';
+  db.from('invite_codes').select('*').order('created_at',{ascending:false}).limit(500).then(function(r){
+    box.textContent='';
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    inviteRows=r.data||[];
+    if(!inviteRows.length){
+      var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+      d.textContent='还没有邀请码，点击上方「随机生成邀请码」'; box.appendChild(d); return;
+    }
+    var tpl=$('#codeTpl');
+    inviteRows.forEach(function(c){
+      var node=tpl.content.firstElementChild.cloneNode(true);
+      node.dataset.id=c.id;
+      node.querySelector('.ci-code').textContent=fmtCode(c.code);
+      var meta=[];
+      if(c.batch) meta.push(c.batch);
+      if(c.note) meta.push(c.note);
+      meta.push(timeLabel(c.created_at)+'生成');
+      if(c.status==='used') meta.push('使用者：'+(c.used_by||'未知')+' · '+timeLabel(c.used_at));
+      node.querySelector('.ci-meta').textContent=meta.join(' · ');
+      var st=node.querySelector('.ci-state');
+      if(c.status==='unused'){ st.textContent='未使用'; st.className='ci-state ci-unused'; }
+      else if(c.status==='used'){ st.textContent='已使用'; st.className='ci-state ci-used'; }
+      else{ st.textContent='已作废'; st.className='ci-state ci-revoked'; }
+      node.querySelector('.ci-revoke').style.display=c.status==='unused'?'':'none';
+      node.querySelector('.ci-copy').style.display=c.status==='unused'?'':'none';
+      box.appendChild(node);
+    });
+  });
+}
+$('#btnGenCodes').addEventListener('click',function(){
+  if(!isAdmin){ toast('请先登录管理台'); return; }
+  var n=parseInt($('#genCount').value,10);
+  var note=$('#genNote').value.trim();
+  var err=$('#genErr'); err.textContent='';
+  if(!(n>=1&&n<=50)){ err.textContent='数量需为 1–50'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='生成中…';
+  var batch=(note||'手动生成')+' · '+new Date().toLocaleDateString('zh-CN');
+  var rows=[];
+  for(var i=0;i<n;i++) rows.push({code:randomCode(),status:'unused',batch:batch,note:note||null,used_by:null,used_at:null});
+  db.from('invite_codes').insert(rows).then(function(r){
+    btn.disabled=false; btn.textContent='随机生成邀请码';
+    if(r.error){ err.textContent='生成失败：'+authErrMsg(r.error); return; }
+    var inserted=r.data||[];
+    var text=inserted.map(function(c){return fmtCode(c.code);}).join('\n');
+    copyText(text,'已生成 '+inserted.length+' 枚邀请码并复制到剪贴板');
+    loadCodes();
+  });
+});
+$('#codeList').addEventListener('click',function(e){
+  var item=e.target.closest('.code-item'); if(!item) return;
+  var c=inviteRows.find(function(x){return x.id===item.dataset.id;}); if(!c) return;
+  if(e.target.closest('.ci-copy')){ copyText(fmtCode(c.code),'邀请码已复制'); }
+  else if(e.target.closest('.ci-revoke')){
+    if(!confirm('确定作废邀请码 '+fmtCode(c.code)+'？作废后不可恢复。')) return;
+    db.from('invite_codes').update({status:'revoked'}).eq('id',c.id).eq('status','unused').then(function(r){
+      if(r.error||!(r.data&&r.data.length)){ toast('作废失败：'+(r.error?authErrMsg(r.error):'该码状态已变化')); return; }
+      toast('已作废'); loadCodes();
+    });
+  }
+});
+$('#btnCopyUnused').addEventListener('click',function(){
+  var unused=inviteRows.filter(function(c){return c.status==='unused';});
+  if(!unused.length){ toast('没有未使用的邀请码'); return; }
+  copyText(unused.map(function(c){return fmtCode(c.code);}).join('\n'),'已复制 '+unused.length+' 枚未用邀请码');
+});
+$('#btnExportCodes').addEventListener('click',function(){
+  if(!inviteRows.length){ toast('暂无邀请码可导出'); return; }
+  var rows=[['邀请码','状态','批次','备注','使用者','使用时间','生成时间']];
+  inviteRows.forEach(function(c){
+    rows.push([fmtCode(c.code),c.status==='unused'?'未使用':(c.status==='used'?'已使用':'已作废'),c.batch||'',c.note||'',c.used_by||'',c.used_at||'',c.created_at]);
+  });
+  downloadCsv('论坛邀请码.csv',rows);
+  toast('已导出 CSV');
+});
+
+/* SECTION: password reset admin */
+function loadResets(){
+  if(!isAdmin) return;
+  var box=$('#resetList'); box.textContent='加载中…';
+  db.from('password_resets').select('*').order('created_at',{ascending:false}).limit(200).then(function(r){
+    box.textContent='';
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    resetRows=r.data||[];
+    if(!resetRows.length){
+      var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+      d.textContent='暂无密码找回申请'; box.appendChild(d); return;
+    }
+    var tpl=$('#resetTpl');
+    resetRows.forEach(function(x){
+      var node=tpl.content.firstElementChild.cloneNode(true);
+      node.dataset.id=x.id;
+      node.querySelector('.rs-email').textContent=x.email;
+      var meta=[];
+      if(x.note) meta.push('联系方式：'+x.note);
+      meta.push(timeLabel(x.created_at)+'提交');
+      if(x.status==='done'){ meta.push('已处理 · 新邮箱 '+(x.new_email||'')+' · '+timeLabel(x.handled_at)); }
+      if(x.status==='dismissed'){ meta.push('已驳回 · '+timeLabel(x.handled_at)); }
+      node.querySelector('.rs-meta').textContent=meta.join(' · ');
+      var handleBtn=node.querySelector('.rs-handle'), dismissBtn=node.querySelector('.rs-dismiss');
+      if(x.status==='pending'){
+        handleBtn.style.display=''; dismissBtn.style.display='';
+      }else{
+        handleBtn.style.display='none'; dismissBtn.style.display='none';
+        var res=node.querySelector('.rs-result');
+        if(x.status==='done'&&x.temp_password){
+          res.style.display='block';
+          res.innerHTML='';
+          var t1=document.createElement('div'); t1.textContent='新邮箱：'+x.new_email;
+          var t2=document.createElement('div'); t2.textContent='临时密码：';
+          var cd=document.createElement('code'); cd.textContent=x.temp_password;
+          t2.appendChild(cd);
+          var cp=document.createElement('button'); cp.className='btn-mini'; cp.textContent='复制账号信息'; cp.style.marginTop='6px';
+          cp.addEventListener('click',function(){ copyText('新邮箱：'+x.new_email+'\n临时密码：'+x.temp_password,'已复制，请发给申请人'); });
+          res.appendChild(t1); res.appendChild(t2); res.appendChild(cp);
+        }
+      }
+      box.appendChild(node);
+    });
+  });
+}
+$('#btnResetsRefresh').addEventListener('click',function(){ loadResets(); toast('正在同步找回申请…'); });
+$('#resetList').addEventListener('click',function(e){
+  var row=e.target.closest('.reset-row'); if(!row) return;
+  var x=resetRows.find(function(v){return v.id===row.dataset.id;}); if(!x||x.status!=='pending') return;
+  if(e.target.closest('.rs-dismiss')){
+    if(!confirm('确定驳回 '+x.email+' 的找回申请？')) return;
+    db.from('password_resets').update({status:'dismissed',handled_by:adminEmail,handled_at:new Date().toISOString()}).eq('id',x.id).eq('status','pending').then(function(r){
+      if(r.error||!(r.data&&r.data.length)){ toast('操作失败：'+(r.error?authErrMsg(r.error):'申请状态已变化')); return; }
+      toast('已驳回'); loadResets();
+    });
+    return;
+  }
+  if(!e.target.closest('.rs-handle')) return;
+  if(!confirm('确认为 '+x.email+' 换发新账号？\n\n系统将创建新账号（继承昵称与激活状态）并生成临时密码。请核实申请人身份后再操作，并把新邮箱与临时密码发给对方。原邮箱将不能再登录。')) return;
+  var btn=e.target.closest('.rs-handle'); btn.disabled=true; btn.textContent='处理中…';
+  var nick=(x.nickname&&x.nickname.trim())||('成员'+String(x.email).split('@')[0]).slice(0,12);
+  var newEmail='user_'+Date.now().toString(36)+'@forum.local';
+  var tempPwd=randomTempPassword();
+  // 用独立 fetch 创建新账号：不走 db.auth.signUp，避免把管理员当前会话切换成新账号。
+  // 新账号的成员资料在申请人首次登录时由 loadMember 依据本条申请记录自动建立（继承昵称/激活/须改密）。
+  var cfg=globalThis.__HSK_HBASE__;
+  fetch(String(cfg.url).replace(/\/+$/,'')+'/v1/auth/signup',{
+    method:'POST',
+    headers:{'X-HSK-Key':cfg.key,'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({email:newEmail,password:tempPwd})
+  }).then(function(resp){ return resp.text().then(function(t){ var d=null; try{d=t?JSON.parse(t):null;}catch(e){} return {status:resp.status,data:d}; }); }).then(function(r){
+    if(r.status!==201||!(r.data&&r.data.user)){
+      btn.disabled=false; btn.textContent='换发新账号';
+      toast('换发失败：'+authErrMsg(r.data&&r.data.error)); return;
+    }
+    db.from('password_resets').update({
+      status:'done',new_email:newEmail,temp_password:tempPwd,
+      handled_by:adminEmail,handled_at:new Date().toISOString()
+    }).eq('id',x.id).eq('status','pending').then(function(up){
+      btn.disabled=false; btn.textContent='换发新账号';
+      if(up.error||!(up.data&&up.data.length)){ toast('新账号已创建，但申请记录更新失败，请刷新查看'); loadResets(); return; }
+      toast('已换发新账号，请把新邮箱与临时密码发给申请人');
+      loadResets();
+    });
+  }).catch(function(){
+    btn.disabled=false; btn.textContent='换发新账号';
+    toast('换发失败：网络错误，请重试');
+  });
+});
+
+/* SECTION: members overview */
+var memberRows=[];
+function loadMembers(){
+  if(!isAdmin) return;
+  var box=$('#memberList'); box.textContent='加载中…';
+  // 先同步处罚记录，保证账号行的禁言/封禁标记准确
+  db.from('sanctions').select('*').limit(300).then(function(sr){
+    if(!sr.error) sanctionRows=sr.data||[];
+    return db.from('members').select('*').order('created_at',{ascending:false}).limit(500);
+  }).then(function(r){
+    box.textContent='';
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    memberRows=r.data||[];
+    $('#memberCount').textContent='（共 '+memberRows.length+' 个账号）';
+    if(!memberRows.length){
+      var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+      d.textContent='暂无成员'; box.appendChild(d); return;
+    }
+    memberRows.forEach(function(m){
+      var row=document.createElement('div'); row.className='admin-row'; row.dataset.uid=m.user_id;
+      var info=document.createElement('div'); info.className='ar-info';
+      var b=document.createElement('b'); b.textContent=m.nickname+(m.is_admin?' 【管理员】':'');
+      var meta=document.createElement('span');
+      // 当前生效处罚标记
+      var scNow=null,now=Date.now();
+      (sanctionRows||[]).forEach(function(s){
+        if(s.user_id!==m.user_id||s.status!=='active') return;
+        if(s.kind==='ban'){ scNow=s; }
+        else if(s.kind==='mute'&&(!scNow||scNow.kind!=='ban')){
+          var exp=s.expires_at?new Date(s.expires_at).getTime():0;
+          if(!exp||exp>now) scNow=s;
+        }
+      });
+      var scLabel=scNow?(scNow.kind==='ban'?' · 【永久封禁中】':' · 【禁言至 '+timeLabel(scNow.expires_at)+'】'):'';
+      meta.textContent=m.email+' · '+(m.activated?'已激活':'待激活')+' · 注册 '+timeLabel(m.created_at)+(m.must_change_password?' · 须改密':'')+scLabel;
+      info.appendChild(b); info.appendChild(meta);
+      row.appendChild(info);
+      if(!m.is_admin){
+        var btns=document.createElement('div'); btns.className='ar-btns';
+        var bm=document.createElement('button'); bm.className='btn-adm mb-mute'; bm.textContent='禁言';
+        var bb=document.createElement('button'); bb.className='btn-adm danger mb-ban'; bb.textContent='封禁';
+        btns.appendChild(bm); btns.appendChild(bb);
+        row.appendChild(btns);
+      }
+      box.appendChild(row);
+    });
+  });
+}
+$('#memberList').addEventListener('click',function(e){
+  var row=e.target.closest('.admin-row'); if(!row) return;
+  var m=memberRows.find(function(x){return x.user_id===row.dataset.uid;}); if(!m) return;
+  if(e.target.closest('.mb-mute')) openSanction(m,'mute');
+  else if(e.target.closest('.mb-ban')) openSanction(m,'ban');
+});
+$('#btnMembersRefresh').addEventListener('click',function(){ loadMembers(); toast('正在同步账号…'); });
+$('#btnExportMembers').addEventListener('click',function(){
+  if(!memberRows.length){ toast('暂无账号可导出'); return; }
+  var rows=[['昵称','邮箱','身份','激活状态','须改密','注册时间','上次改昵称']];
+  memberRows.forEach(function(m){
+    rows.push([m.nickname,m.email,m.is_admin?'管理员':'成员',m.activated?'已激活':'待激活',m.must_change_password?'是':'否',m.created_at,m.nickname_changed_at||'']);
+  });
+  downloadCsv('论坛账号总览.csv',rows);
+  toast('已导出 CSV');
+});
+
+/* SECTION: sanctions admin */
+function loadSanctionsAdmin(){
+  if(!isAdmin) return;
+  var box=$('#sanctionList'); box.textContent='加载中…';
+  db.from('sanctions').select('*').order('created_at',{ascending:false}).limit(300).then(function(r){
+    box.textContent='';
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    sanctionRows=r.data||[];
+    var now=Date.now();
+    var active=sanctionRows.filter(function(s){
+      if(s.status!=='active') return false;
+      if(s.kind==='ban') return true;
+      var exp=s.expires_at?new Date(s.expires_at).getTime():0;
+      return !exp||exp>now;
+    });
+    if(!active.length){
+      var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+      d.textContent='当前没有生效中的处罚'; box.appendChild(d); return;
+    }
+    active.forEach(function(s){
+      var row=document.createElement('div'); row.className='admin-row'; row.dataset.id=s.id;
+      var info=document.createElement('div'); info.className='ar-info';
+      var b=document.createElement('b');
+      b.textContent=(s.kind==='ban'?'【永久封禁】':'【禁言】')+(s.email||s.user_id);
+      var meta=document.createElement('span');
+      meta.textContent='原因：'+s.reason+' · '+(s.kind==='ban'?'永久':'至 '+timeLabel(s.expires_at))+' · '+timeLabel(s.created_at)+'由 '+(s.created_by||'管理员')+' 执行';
+      info.appendChild(b); info.appendChild(meta);
+      var btns=document.createElement('div'); btns.className='ar-btns';
+      var bl=document.createElement('button'); bl.className='btn-adm sc-lift'; bl.textContent='解除处罚';
+      btns.appendChild(bl);
+      row.appendChild(info); row.appendChild(btns);
+      box.appendChild(row);
+    });
+  });
+}
+$('#btnSanctionsRefresh').addEventListener('click',function(){ loadSanctionsAdmin(); toast('正在同步处罚…'); });
+$('#sanctionList').addEventListener('click',function(e){
+  var row=e.target.closest('.admin-row'); if(!row) return;
+  var s=sanctionRows.find(function(x){return x.id===row.dataset.id;}); if(!s) return;
+  if(!e.target.closest('.sc-lift')) return;
+  if(!confirm('确定解除对 '+(s.email||s.user_id)+' 的'+(s.kind==='ban'?'永久封禁':'禁言')+'？')) return;
+  db.from('sanctions').update({status:'lifted',lifted_by:adminEmail,lifted_at:new Date().toISOString()}).eq('id',s.id).eq('status','active').then(function(r){
+    if(r.error||!(r.data&&r.data.length)){ toast('解除失败：'+(r.error?authErrMsg(r.error):'状态已变化')); return; }
+    toast('已解除处罚');
+    loadSanctionsAdmin(); loadMembers();
+  });
+});
+function openSanction(m,kind){
+  sanctionTarget=m;
+  $('#scErr').textContent='';
+  $('#scTarget').textContent='处罚对象：'+m.nickname+'（'+m.email+'）';
+  $('#scKind').value=kind;
+  $('#scDurField').style.display=kind==='mute'?'block':'none';
+  $('#scReason').value='';
+  $('#sanctionModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closeSanction(){ $('#sanctionModal').classList.remove('show'); document.body.classList.remove('modal-open'); sanctionTarget=null; }
+$('#btnCloseSanction').addEventListener('click',closeSanction);
+$('#sanctionModal').addEventListener('click',function(e){ if(e.target===this) closeSanction(); });
+$('#scKind').addEventListener('change',function(){
+  $('#scDurField').style.display=this.value==='mute'?'block':'none';
+});
+$('#btnSanctionSubmit').addEventListener('click',function(){
+  if(!isAdmin||!sanctionTarget){ closeSanction(); return; }
+  var kind=$('#scKind').value, reason=$('#scReason').value.trim();
+  var err=$('#scErr'); err.textContent='';
+  if(!reason){ err.textContent='请填写处罚原因'; return; }
+  var dur=parseInt($('#scDur').value,10);
+  if(kind==='mute'&&(!(dur>0)||dur>7*86400e3)){ err.textContent='禁言时长最长 7 天'; return; }
+  var m=sanctionTarget;
+  if(!confirm('确认对 '+m.nickname+'（'+m.email+'）执行'+(kind==='ban'?'永久封禁':'禁言 '+($('#scDur').selectedOptions[0]||{}).text)+'？')) return;
+  var btn=this; btn.disabled=true; btn.textContent='执行中…';
+  db.from('sanctions').insert({
+    user_id:m.user_id,email:m.email,kind:kind,reason:reason,
+    expires_at:kind==='mute'?new Date(Date.now()+dur).toISOString():null,
+    status:'active',created_by:adminEmail
+  }).then(function(r){
+    btn.disabled=false; btn.textContent='确认处罚';
+    if(r.error){ err.textContent='处罚失败：'+authErrMsg(r.error); return; }
+    closeSanction();
+    toast(kind==='ban'?'已永久封禁':'已禁言');
+    loadSanctionsAdmin(); loadMembers();
+  });
+});
+
+/* SECTION: appeals admin */
+function loadAppealsAdmin(){
+  if(!isAdmin) return;
+  var box=$('#appealList'); box.textContent='加载中…';
+  db.from('appeals').select('*').order('created_at',{ascending:false}).limit(200).then(function(r){
+    box.textContent='';
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    appealRows=r.data||[];
+    if(!appealRows.length){
+      var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+      d.textContent='暂无申诉'; box.appendChild(d); return;
+    }
+    appealRows.forEach(function(a){
+      var row=document.createElement('div'); row.className='admin-row'; row.dataset.id=a.id;
+      var info=document.createElement('div'); info.className='ar-info';
+      var b=document.createElement('b');
+      b.textContent=(a.status==='pending'?'【待处理】':(a.status==='approved'?'【已通过】':'【已驳回】'))+(a.email||a.user_id);
+      var meta=document.createElement('span');
+      meta.textContent=timeLabel(a.created_at)+' · '+String(a.content).slice(0,50)+(String(a.content).length>50?'…':'');
+      info.appendChild(b); info.appendChild(meta);
+      if(a.reply){
+        var rp=document.createElement('div'); rp.className='reset-result'; rp.style.marginTop='6px';
+        rp.textContent='回复：'+a.reply; info.appendChild(rp);
+      }
+      row.appendChild(info);
+      if(a.status==='pending'){
+        var btns=document.createElement('div'); btns.className='ar-btns';
+        var bh=document.createElement('button'); bh.className='btn-adm ap-handle'; bh.textContent='处理';
+        btns.appendChild(bh); row.appendChild(btns);
+      }
+      box.appendChild(row);
+    });
+  });
+}
+$('#btnAppealsRefresh').addEventListener('click',function(){ loadAppealsAdmin(); toast('正在同步申诉…'); });
+$('#appealList').addEventListener('click',function(e){
+  var row=e.target.closest('.admin-row'); if(!row) return;
+  var a=appealRows.find(function(x){return x.id===row.dataset.id;}); if(!a||a.status!=='pending') return;
+  if(!e.target.closest('.ap-handle')) return;
+  appealHandleTarget=a;
+  $('#ahErr').textContent=''; $('#ahReply').value='';
+  $('#ahMeta').textContent='申诉人：'+(a.email||a.user_id)+' · '+timeLabel(a.created_at);
+  $('#ahContent').textContent=a.content;
+  $('#appealHandleModal').classList.add('show'); document.body.classList.add('modal-open');
+});
+function closeAppealHandle(){ $('#appealHandleModal').classList.remove('show'); document.body.classList.remove('modal-open'); appealHandleTarget=null; }
+$('#btnCloseAppealHandle').addEventListener('click',closeAppealHandle);
+$('#appealHandleModal').addEventListener('click',function(e){ if(e.target===this) closeAppealHandle(); });
+function handleAppeal(approve){
+  var a=appealHandleTarget;
+  if(!a||!isAdmin) return;
+  var reply=$('#ahReply').value.trim();
+  var err=$('#ahErr'); err.textContent='';
+  if(!reply){ err.textContent='请填写回复内容'; return; }
+  var btnA=$('#btnAppealApprove'), btnR=$('#btnAppealReject');
+  btnA.disabled=true; btnR.disabled=true;
+  function finish(){ btnA.disabled=false; btnR.disabled=false; }
+  function markDone(){
+    db.from('appeals').update({
+      status:approve?'approved':'rejected',reply:reply,handled_by:adminEmail,handled_at:new Date().toISOString()
+    }).eq('id',a.id).eq('status','pending').then(function(r){
+      finish();
+      if(r.error||!(r.data&&r.data.length)){ err.textContent='处理失败：'+(r.error?authErrMsg(r.error):'状态已变化'); return; }
+      closeAppealHandle();
+      toast(approve?'已通过申诉并解除处罚':'已驳回申诉');
+      loadAppealsAdmin(); loadSanctionsAdmin(); loadMembers();
+    });
+  }
+  if(approve){
+    // 解除该用户当前生效的全部处罚（禁言+封禁）
+    db.from('sanctions').update({status:'lifted',lifted_by:adminEmail,lifted_at:new Date().toISOString()}).eq('user_id',a.user_id).eq('status','active').then(function(){
+      markDone();
+    });
+  }else{
+    markDone();
+  }
+}
+$('#btnAppealApprove').addEventListener('click',function(){ handleAppeal(true); });
+$('#btnAppealReject').addEventListener('click',function(){ handleAppeal(false); });
+
+/* SECTION: notifications */
+var notifRows=[];
+function loadNotifications(){
+  if(!currentUser){ notifRows=[]; renderNotifications(); return; }
+  db.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100).then(function(r){
+    notifRows=r.data||[];
+    renderNotifications();
+    updateBellBadge();
+  });
+}
+function updateBellBadge(){
+  var n=notifRows.filter(function(x){return !x.read;}).length;
+  var badge=$('#bellBadge');
+  if(n>0){ badge.style.display='flex'; badge.textContent=n>99?'99+':n; }
+  else{ badge.style.display='none'; }
+}
+function renderNotifications(){
+  var box=$('#notifList'); box.textContent='';
+  var unread=notifRows.filter(function(x){return !x.read;}).length;
+  $('#notifCount').textContent='（'+notifRows.length+' 条，未读 '+unread+'）';
+  if(!notifRows.length){
+    var d=document.createElement('div'); d.className='empty'; d.style.padding='24px 16px';
+    d.textContent='暂无消息，别人回复你的帖子时会在这里通知你'; box.appendChild(d); return;
+  }
+  notifRows.forEach(function(n){
+    var item=document.createElement('div');
+    item.className='notif-item'+(n.read?'':' unread');
+    item.dataset.id=n.id;
+    var b=document.createElement('b');
+    b.textContent=(n.from_name||'有人')+' 回复了你的帖子'+(n.read?'':' · 未读');
+    var t=document.createElement('span');
+    t.textContent='《'+(n.post_title||'')+'》 · '+timeLabel(n.created_at);
+    var p=document.createElement('p');
+    p.textContent=n.content||'';
+    item.appendChild(b); item.appendChild(t); item.appendChild(p);
+    box.appendChild(item);
+  });
+}
+$('#btnBell').addEventListener('click',function(){
+  if(!currentUser){ toast('请先登录'); openAuth('login'); return; }
+  switchTab('messages');
+});
+$('#btnNotifRefresh').addEventListener('click',function(){ loadNotifications(); toast('正在同步消息…'); });
+$('#btnNotifReadAll').addEventListener('click',function(){
+  if(!currentUser) return;
+  db.from('notifications').update({read:true}).eq('user_id',currentUser.id).eq('read',false).then(function(r){
+    if(r.error){ toast('操作失败：'+authErrMsg(r.error)); return; }
+    toast('已全部标记为已读');
+    loadNotifications();
+  });
+});
+$('#notifList').addEventListener('click',function(e){
+  var item=e.target.closest('.notif-item'); if(!item) return;
+  var n=notifRows.find(function(x){return x.id===item.dataset.id;}); if(!n) return;
+  if(!n.read){
+    db.from('notifications').update({read:true}).eq('id',n.id);
+    n.read=true; updateBellBadge();
+  }
+  var pid=n.post_id;
+  switchTab('all');
+  setTimeout(function(){
+    var art=document.querySelector('.post[data-id="'+pid+'"]');
+    if(art){
+      art.scrollIntoView({behavior:'smooth',block:'center'});
+      openComments[pid]=true;
+      var cm=art.querySelector('.comments'); if(cm) cm.classList.add('open');
+    }else{
+      toast('该帖子可能已被删除');
+    }
+  },800);
+});
+
+/* SECTION: image upload */
+var pendingImageData=null;
+function compressImage(file,onDone){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var maxSide=1280, w=img.width, h=img.height;
+      if(w>maxSide||h>maxSide){
+        if(w>=h){ h=Math.round(h*maxSide/w); w=maxSide; }
+        else{ w=Math.round(w*maxSide/h); h=maxSide; }
+      }
+      var canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      var quality=0.82, data=canvas.toDataURL('image/jpeg',quality);
+      while(data.length>300*1024&&quality>0.3){
+        quality-=0.12;
+        data=canvas.toDataURL('image/jpeg',quality);
+      }
+      if(data.length>300*1024){ onDone(null,'图片压缩后仍超过 300KB，请换一张更小的图片'); return; }
+      onDone(data,null);
+    };
+    img.onerror=function(){ onDone(null,'图片读取失败，请换一张'); };
+    img.src=reader.result;
+  };
+  reader.onerror=function(){ onDone(null,'文件读取失败'); };
+  reader.readAsDataURL(file);
+}
+$('#fImage').addEventListener('change',function(){
+  var file=this.files&&this.files[0];
+  var err=$('#formErr');
+  pendingImageData=null; $('#imgPreview').style.display='none';
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ err.textContent='请选择图片文件'; this.value=''; return; }
+  if(file.size>10*1024*1024){ err.textContent='原图不能超过 10MB'; this.value=''; return; }
+  err.textContent='图片压缩中…';
+  compressImage(file,function(data,e){
+    if(e){ err.textContent=e; $('#fImage').value=''; return; }
+    err.textContent='';
+    pendingImageData=data;
+    $('#imgPreviewImg').src=data;
+    $('#imgPreview').style.display='block';
+  });
+});
+$('#btnRemoveImage').addEventListener('click',function(){
+  pendingImageData=null;
+  $('#fImage').value='';
+  $('#imgPreview').style.display='none';
+});
+
+/* SECTION: custom categories */
+var catRows=[];
+function loadCategories(){
+  return db.from('categories').select('*').order('created_at',{ascending:true}).limit(50).then(function(r){
+    catRows=r.data||[];
+    catRows.forEach(function(c){
+      if(!CATS[c.key]) CATS[c.key]={name:c.name,cls:'cat-talk'};
+    });
+    renderCatTabs();
+    renderCatOptions();
+    if(isAdmin) renderCatAdmin();
+  }).catch(function(){});
+}
+function renderCatTabs(){
+  var tabs=$('#tabs');
+  tabs.querySelectorAll('.tab[data-custom]').forEach(function(t){ t.remove(); });
+  var anchor=tabs.querySelector('[data-tab="drafts"]');
+  catRows.forEach(function(c){
+    var b=document.createElement('button');
+    b.className='tab'+(currentTab===c.key?' active':'');
+    b.dataset.tab=c.key; b.dataset.custom='1';
+    b.textContent=c.name;
+    tabs.insertBefore(b,anchor);
+  });
+}
+function renderCatOptions(){
+  var sel=$('#fCat');
+  sel.querySelectorAll('option[data-custom]').forEach(function(o){ o.remove(); });
+  catRows.forEach(function(c){
+    var o=document.createElement('option');
+    o.value=c.key; o.dataset.custom='1';
+    o.textContent=c.name+' · 自定义分区';
+    sel.appendChild(o);
+  });
+}
+function renderCatAdmin(){
+  var box=$('#catList'); if(!box) return;
+  box.textContent='';
+  if(!catRows.length){
+    var d=document.createElement('div'); d.className='empty'; d.style.padding='20px 14px';
+    d.textContent='暂无自定义分区'; box.appendChild(d); return;
+  }
+  catRows.forEach(function(c){
+    var row=document.createElement('div'); row.className='admin-row'; row.dataset.key=c.key;
+    var info=document.createElement('div'); info.className='ar-info';
+    var b=document.createElement('b'); b.textContent=c.name;
+    var meta=document.createElement('span');
+    meta.textContent='标识 '+c.key+' · '+(c.created_by||'成员')+' 创建 · '+timeLabel(c.created_at);
+    info.appendChild(b); info.appendChild(meta);
+    var btns=document.createElement('div'); btns.className='ar-btns';
+    var bd=document.createElement('button'); bd.className='btn-adm danger cat-del'; bd.textContent='删除分区';
+    btns.appendChild(bd);
+    row.appendChild(info); row.appendChild(btns);
+    box.appendChild(row);
+  });
+}
+$('#btnCatsRefresh').addEventListener('click',function(){ loadCategories(); toast('正在同步分区…'); });
+$('#catList').addEventListener('click',function(e){
+  var row=e.target.closest('.admin-row'); if(!row) return;
+  var c=catRows.find(function(x){return x.key===row.dataset.key;}); if(!c) return;
+  if(!e.target.closest('.cat-del')) return;
+  if(!confirm('确定删除分区「'+c.name+'」？该分区帖子将归入「闲聊灌水」。')) return;
+  db.from('posts').update({cat:'talk'}).eq('cat',c.key).then(function(){
+    return db.from('categories').delete().eq('id',c.id);
+  }).then(function(r){
+    if(r.error){ toast('删除失败：'+authErrMsg(r.error)); return; }
+    delete CATS[c.key];
+    toast('分区已删除');
+    if(currentTab===c.key) switchTab('all');
+    loadCategories(); loadCloud();
+  });
+});
+function openNewCat(){
+  if(!requireMember()) return;
+  $('#catErr').textContent=''; $('#catName').value='';
+  $('#catModal').classList.add('show'); document.body.classList.add('modal-open');
+}
+function closeCat(){ $('#catModal').classList.remove('show'); document.body.classList.remove('modal-open'); }
+$('#btnNewCat').addEventListener('click',openNewCat);
+$('#btnCloseCat').addEventListener('click',closeCat);
+$('#catModal').addEventListener('click',function(e){ if(e.target===this) closeCat(); });
+$('#btnCatSubmit').addEventListener('click',function(){
+  if(!requireMember()) return;
+  var name=$('#catName').value.trim();
+  var err=$('#catErr'); err.textContent='';
+  if(name.length<2||name.length>8){ err.textContent='分区名需 2–8 个字'; return; }
+  var dup=Object.keys(CATS).some(function(k){return CATS[k].name===name;});
+  if(dup){ err.textContent='已存在同名分区'; return; }
+  if(catRows.length>=16){ err.textContent='自定义分区已达上限（16 个）'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='创建中…';
+  var key='c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  db.from('categories').insert({key:key,name:name,created_by:displayName()}).then(function(r){
+    btn.disabled=false; btn.textContent='创建分区';
+    if(r.error){ err.textContent='创建失败：'+authErrMsg(r.error); return; }
+    closeCat();
+    toast('分区「'+name+'」创建成功');
+    loadCategories().then(function(){
+      $('#fCat').value=key;
+    });
+  });
+});
+
+/* SECTION: init */
+(function(){
+  var d=new Date();
+  var weeks=['日','一','二','三','四','五','六'];
+  $('#mastDate').textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · 星期'+weeks[d.getDay()];
+})();
+function bootCloud(){
+  var cfg=globalThis.__HSK_HBASE__;
+  var s=document.createElement('script');
+  s.src=String(cfg.url).replace(/\/+$/,'')+(cfg.sdk||'/sdk/v1/hsk-client.js');
+  s.onload=function(){
+    initDb();
+    db.restoreSession().then(function(sess){
+      if(sess&&sess.user){
+        currentUser=sess.user;
+        return loadMember().then(function(){
+          // 管理员常驻：会话有效且是管理员则自动恢复管理台登录态
+          if(member&&member.is_admin){
+            isAdmin=true; adminEmail=currentUser.email;
+          }else{
+            // 恢复表认可（改密/恢复换发后 is_admin 可能尚未补标记）
+            return db.from('admin_recovery').select('email').eq('email',currentUser.email).eq('is_admin',true).limit(1).then(function(ar){
+              if(ar.data&&ar.data.length){
+                isAdmin=true; adminEmail=currentUser.email;
+                if(member) db.from('members').update({is_admin:true}).eq('user_id',currentUser.id);
+              }else{
+                maybeBootstrapAdmin();
+              }
+            });
+          }
+        });
+      }
+    }).then(function(){
+      renderAccount(); setAdminUI();
+      if(isMember()) return seedIfEmpty();
+    }).then(function(){ return loadCategories(); }).then(function(){
+      if(currentUser) loadNotifications();
+      return loadCloud();
+    });
+  };
+  s.onerror=function(){
+    $('#feedLoading').style.display='block';
+    $('#feedLoading').textContent='云端服务连接失败，请检查网络后点「刷新内容」重试';
+    s.remove();
+  };
+  document.head.appendChild(s);
+}
+var _refreshAll=refreshAll;
+refreshAll=function(){ if(!db){ bootCloud(); return; } _refreshAll(); };
+renderAccount();
+bootCloud();
+</script>
+</body>
+</html>

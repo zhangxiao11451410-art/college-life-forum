@@ -1,0 +1,432 @@
+{
+  "project": {
+    "name": "大学生生活论坛"
+  },
+  "tables": {
+    "posts": {
+      "columns": {
+        "cat": {
+          "type": "text",
+          "not_null": true
+        },
+        "author": {
+          "type": "text",
+          "not_null": true
+        },
+        "author_id": {
+          "type": "uuid"
+        },
+        "title": {
+          "type": "text",
+          "not_null": true
+        },
+        "body": {
+          "type": "text",
+          "not_null": true
+        },
+        "likes": {
+          "type": "integer",
+          "not_null": true,
+          "default": 0
+        },
+        "pinned": {
+          "type": "boolean",
+          "not_null": true,
+          "default": false
+        },
+        "is_demo": {
+          "type": "boolean",
+          "not_null": true,
+          "default": false
+        },
+        "file_name": {
+          "type": "text"
+        },
+        "file_size": {
+          "type": "text"
+        },
+        "video_cover": {
+          "type": "text"
+        },
+        "video_meta": {
+          "type": "text"
+        },
+        "image_data": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "auth.role() = 'authenticated'",
+        "delete": "auth.uid() = author_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
+    },
+    "comments": {
+      "columns": {
+        "post_id": {
+          "type": "uuid",
+          "not_null": true
+        },
+        "author": {
+          "type": "text",
+          "not_null": true
+        },
+        "content": {
+          "type": "text",
+          "not_null": true
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "false",
+        "delete": "auth.role() = 'authenticated'"
+      }
+    },
+    "likes": {
+      "columns": {
+        "post_id": {
+          "type": "uuid",
+          "not_null": true
+        },
+        "voter": {
+          "type": "text",
+          "not_null": true
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "false",
+        "delete": "auth.role() = 'authenticated'"
+      }
+    },
+    "signups": {
+      "columns": {
+        "name": {
+          "type": "text",
+          "not_null": true
+        },
+        "dept": {
+          "type": "text",
+          "not_null": true
+        },
+        "message": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "auth.role() = 'authenticated'",
+        "insert": "true",
+        "update": "false",
+        "delete": "auth.role() = 'authenticated'"
+      }
+    },
+    "invite_codes": {
+      "columns": {
+        "code": {
+          "type": "text",
+          "not_null": true
+        },
+        "status": {
+          "type": "text",
+          "not_null": true,
+          "default": "unused"
+        },
+        "batch": {
+          "type": "text"
+        },
+        "note": {
+          "type": "text"
+        },
+        "used_by": {
+          "type": "text"
+        },
+        "used_at": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "auth.role() = 'authenticated'",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "auth.role() = 'authenticated'",
+        "delete": "auth.role() = 'authenticated'"
+      }
+    },
+    "members": {
+      "columns": {
+        "user_id": {
+          "type": "uuid",
+          "not_null": true,
+          "default": "auth.uid()"
+        },
+        "email": {
+          "type": "text",
+          "not_null": true
+        },
+        "nickname": {
+          "type": "text",
+          "not_null": true
+        },
+        "activated": {
+          "type": "boolean",
+          "not_null": true,
+          "default": false
+        },
+        "invite_code": {
+          "type": "text"
+        },
+        "activated_at": {
+          "type": "text"
+        },
+        "must_change_password": {
+          "type": "boolean",
+          "not_null": true,
+          "default": false
+        },
+        "is_admin": {
+          "type": "boolean",
+          "not_null": true,
+          "default": false
+        },
+        "nickname_changed_at": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "auth.uid() = user_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "insert": "auth.uid() = user_id",
+        "update": "auth.uid() = user_id",
+        "delete": "auth.uid() = user_id"
+      }
+    },
+    "drafts": {
+      "columns": {
+        "user_id": {
+          "type": "uuid",
+          "not_null": true,
+          "default": "auth.uid()"
+        },
+        "cat": {
+          "type": "text",
+          "not_null": true
+        },
+        "title": {
+          "type": "text",
+          "not_null": true
+        },
+        "body": {
+          "type": "text",
+          "not_null": true
+        }
+      },
+      "rls": {
+        "select": "auth.uid() = user_id",
+        "insert": "auth.uid() = user_id",
+        "update": "auth.uid() = user_id",
+        "delete": "auth.uid() = user_id"
+      }
+    },
+    "password_resets": {
+      "columns": {
+        "email": {
+          "type": "text",
+          "not_null": true
+        },
+        "nickname": {
+          "type": "text"
+        },
+        "note": {
+          "type": "text"
+        },
+        "status": {
+          "type": "text",
+          "not_null": true,
+          "default": "pending"
+        },
+        "new_email": {
+          "type": "text"
+        },
+        "temp_password": {
+          "type": "text"
+        },
+        "handled_by": {
+          "type": "text"
+        },
+        "handled_at": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "auth.role() = 'authenticated'",
+        "insert": "true",
+        "update": "auth.role() = 'authenticated'",
+        "delete": "auth.role() = 'authenticated'"
+      }
+    },
+    "notifications": {
+      "columns": {
+        "user_id": {
+          "type": "uuid",
+          "not_null": true
+        },
+        "type": {
+          "type": "text",
+          "not_null": true
+        },
+        "post_id": {
+          "type": "uuid"
+        },
+        "post_title": {
+          "type": "text"
+        },
+        "from_name": {
+          "type": "text"
+        },
+        "content": {
+          "type": "text"
+        },
+        "read": {
+          "type": "boolean",
+          "not_null": true,
+          "default": false
+        }
+      },
+      "rls": {
+        "select": "auth.uid() = user_id",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "auth.uid() = user_id",
+        "delete": "auth.uid() = user_id"
+      }
+    },
+    "categories": {
+      "columns": {
+        "key": {
+          "type": "text",
+          "not_null": true
+        },
+        "name": {
+          "type": "text",
+          "not_null": true
+        },
+        "created_by": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "delete": "auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
+    },
+    "sanctions": {
+      "columns": {
+        "user_id": {
+          "type": "uuid",
+          "not_null": true
+        },
+        "email": {
+          "type": "text"
+        },
+        "kind": {
+          "type": "text",
+          "not_null": true
+        },
+        "reason": {
+          "type": "text",
+          "not_null": true
+        },
+        "expires_at": {
+          "type": "text"
+        },
+        "status": {
+          "type": "text",
+          "not_null": true,
+          "default": "active"
+        },
+        "created_by": {
+          "type": "text"
+        },
+        "lifted_by": {
+          "type": "text"
+        },
+        "lifted_at": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "update": "auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "delete": "auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
+    },
+    "appeals": {
+      "columns": {
+        "user_id": {
+          "type": "uuid",
+          "not_null": true,
+          "default": "auth.uid()"
+        },
+        "email": {
+          "type": "text"
+        },
+        "sanction_id": {
+          "type": "uuid"
+        },
+        "content": {
+          "type": "text",
+          "not_null": true
+        },
+        "status": {
+          "type": "text",
+          "not_null": true,
+          "default": "pending"
+        },
+        "reply": {
+          "type": "text"
+        },
+        "handled_by": {
+          "type": "text"
+        },
+        "handled_at": {
+          "type": "text"
+        }
+      },
+      "rls": {
+        "select": "auth.uid() = user_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "insert": "auth.uid() = user_id",
+        "update": "auth.uid() = '00000000-0000-0000-0000-000000000000'",
+        "delete": "auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
+    },
+    "admin_recovery": {
+      "columns": {
+        "email": {
+          "type": "text",
+          "not_null": true
+        },
+        "nickname": {
+          "type": "text"
+        },
+        "token_hash": {
+          "type": "text",
+          "not_null": true
+        },
+        "is_admin": {
+          "type": "boolean",
+          "not_null": true,
+          "default": true
+        }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.role() = 'authenticated'",
+        "update": "auth.role() = 'authenticated'",
+        "delete": "auth.role() = 'authenticated'"
+      }
+    }
+  }
+}
