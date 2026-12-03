@@ -517,6 +517,20 @@
         "update": "false",
         "delete": "auth.uid() = user_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'"
       }
+    },
+    "game_links": {
+      "columns": {
+        "user_id": { "type": "uuid", "not_null": true, "default": "auth.uid()" },
+        "name": { "type": "text", "not_null": true },
+        "url": { "type": "text", "not_null": true },
+        "added_by": { "type": "text" }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.uid() = user_id",
+        "update": "false",
+        "delete": "auth.uid() = user_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
     }
   }
 }

@@ -343,6 +343,21 @@ body.modal-open{overflow:hidden}
     </div>
     <div class="about-card">
       <div class="admin-head">
+        <h2 class="serif">🕹️ 小游戏合集（无广告 · 点击即玩）</h2>
+        <button class="btn-mini" id="btnGameLinksRefresh">刷新</button>
+      </div>
+      <p class="acct-meta">精选网页小游戏，新标签页直接打开。也欢迎成员添加自己发现的好玩游戏网址（禁止添加违规/赌博/色情站点，违者封禁）。</p>
+      <div id="presetGames" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
+      <div id="gameLinkList" style="margin-top:12px"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <input id="gameLinkName" maxlength="20" placeholder="游戏名，如：跳一跳" style="flex:1;min-width:120px;border:1px solid var(--line-dark);border-radius:2px;padding:10px 12px;outline:none">
+        <input id="gameLinkUrl" type="url" placeholder="游戏网址 https://…" style="flex:2;min-width:180px;border:1px solid var(--line-dark);border-radius:2px;padding:10px 12px;outline:none">
+        <button class="btn-mini" id="btnAddGameLink" style="min-height:44px">添加游戏</button>
+      </div>
+      <div class="form-err" id="gameLinkErr"></div>
+    </div>
+    <div class="about-card">
+      <div class="admin-head">
         <h2 class="serif">🏆 抽卡战绩排行榜 <span id="scoreCount" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
         <button class="btn-mini" id="btnScoresRefresh">刷新</button>
       </div>
@@ -1469,7 +1484,7 @@ function switchTab(tab){
   $('#sectionName').textContent=tab==='all'?'全部帖子':(CATS[tab]?CATS[tab].name:'');
   if(showFeed){ loadCloud(); }
   if(isAccount){ renderAccount(); }
-  if(isGame){ if(window.loadGameScores) loadGameScores(); if(window.renderChangelog) renderChangelog(); }
+  if(isGame){ if(window.loadGameScores) loadGameScores(); if(window.renderChangelog) renderChangelog(); if(window.renderPresetGames) renderPresetGames(); if(window.loadGameLinks) loadGameLinks(); }
   if(isMessages){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadNotifications(); }
   if(isDrafts){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadDrafts(); }
   if(isAdminTab){ setAdminUI(); if(isAdmin){ renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); if(window.loadAdminLogs) loadAdminLogs(); } }
@@ -3177,6 +3192,13 @@ $('#btnClearCache').addEventListener('click',function(){ clearLocalCache(); });
 $('#btnSaveGameUrl').addEventListener('click',saveGameUrl);
 $('#btnOpenCustomGame').addEventListener('click',openCustomGame);
 if(window.initGameUrl) initGameUrl();
+$('#btnGameLinksRefresh').addEventListener('click',function(){ loadGameLinks(); toast('正在同步游戏列表…'); });
+$('#btnAddGameLink').addEventListener('click',addGameLink);
+$('#gameLinkList').addEventListener('click',function(e){
+  var b=e.target.closest('.gl-del'); if(!b) return;
+  if(!confirm('确定删除这个游戏？')) return;
+  deleteGameLink(b.dataset.id);
+});
 </script>
 </body>
 </html>

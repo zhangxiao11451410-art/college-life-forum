@@ -138,8 +138,94 @@ window.initGameUrl=function(){
   }
 };
 
+/* ---------- B2. 小游戏合集（预置 + 成员添加） ---------- */
+var PRESET_GAMES=[
+  {name:'🐟 鱼了个鱼（羊了个羊无广告版）',url:'https://yulegeyu.yupi.icu/',desc:'开源消除游戏，无广告'},
+  {name:'🦘 蓄力跳一跳',url:'https://y1sh1en.github.io/Jump-Game/',desc:'按住蓄力松开跳，跳一跳玩法'},
+  {name:'🧗 平台跳跃挑战',url:'https://przemoprogrammer.github.io/Web-Risky-Jumper/',desc:'越跳越难，无尽平台'},
+  {name:'🎨 涂鸦跳跃',url:'https://jolly-gaufre-ecef4c.netlify.app/',desc:'经典 Doodle Jump 玩法'}
+];
+window.renderPresetGames=function(){
+  var box=$('#presetGames'); if(!box) return;
+  box.textContent='';
+  PRESET_GAMES.forEach(function(g){
+    var a=document.createElement('a');
+    a.href=g.url; a.target='_blank'; a.rel='noopener';
+    a.className='btn-mini';
+    a.style.cssText='text-decoration:none;background:var(--gold-light);border-color:#e0d3ae;color:var(--navy);min-height:44px;display:flex;align-items:center';
+    a.textContent=g.name;
+    a.title=g.desc;
+    box.appendChild(a);
+  });
+};
+var gameLinkRows=[];
+window.loadGameLinks=function(){
+  var box=$('#gameLinkList'); if(!box) return;
+  box.textContent='加载中…';
+  db.from('game_links').select('*').order('created_at',{ascending:false}).limit(100).then(function(r){
+    box.textContent='';
+    if(r.error){ box.textContent='加载失败：'+authErrMsg(r.error); return; }
+    gameLinkRows=r.data||[];
+    if(!gameLinkRows.length){
+      var d=document.createElement('div'); d.className='empty'; d.style.padding='16px 14px';
+      d.textContent='还没有成员添加的游戏，来添加第一个吧'; box.appendChild(d); return;
+    }
+    gameLinkRows.forEach(function(g){
+      var row=document.createElement('div'); row.className='admin-row';
+      var info=document.createElement('div'); info.className='ar-info';
+      var b=document.createElement('b');
+      var link=document.createElement('a');
+      link.href=g.url; link.target='_blank'; link.rel='noopener';
+      link.textContent='🎮 '+g.name;
+      link.style.cssText='color:var(--navy);text-decoration:none';
+      b.appendChild(link);
+      var meta=document.createElement('span');
+      meta.textContent=(g.added_by||'成员')+' 添加 · '+timeLabel(g.created_at)+' · '+g.url;
+      info.appendChild(b); info.appendChild(meta);
+      row.appendChild(info);
+      if(isAdmin||(currentUser&&g.user_id===currentUser.id)){
+        var btns=document.createElement('div'); btns.className='ar-btns';
+        var bd=document.createElement('button'); bd.className='btn-adm danger gl-del'; bd.textContent='删除';
+        bd.dataset.id=g.id;
+        btns.appendChild(bd); row.appendChild(btns);
+      }
+      box.appendChild(row);
+    });
+  });
+};
+window.addGameLink=function(){
+  if(!requireMember()) return;
+  var name=($('#gameLinkName').value||'').trim();
+  var url=($('#gameLinkUrl').value||'').trim();
+  var err=$('#gameLinkErr'); err.textContent='';
+  if(!name||name.length>20){ err.textContent='请填写游戏名（1–20 字）'; return; }
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(url)){ err.textContent='请填写正确的网址（以 http:// 或 https:// 开头）'; return; }
+  if(window.checkContentOrBlock&&!checkContentOrBlock(name,'游戏名')){ err.textContent='游戏名含违规词'; return; }
+  var btn=$('#btnAddGameLink'); btn.disabled=true; btn.textContent='添加中…';
+  db.from('game_links').insert({name:name,url:url,added_by:displayName()}).then(function(r){
+    btn.disabled=false; btn.textContent='添加游戏';
+    if(r.error){ err.textContent='添加失败：'+authErrMsg(r.error); return; }
+    $('#gameLinkName').value=''; $('#gameLinkUrl').value='';
+    toast('游戏已添加，大家都能玩了');
+    if(window.logAdminAction) logAdminAction('add_game',name,url);
+    loadGameLinks();
+  });
+};
+window.deleteGameLink=function(id){
+  db.from('game_links').delete().eq('id',id).then(function(r){
+    if(r.error||!(r.data&&r.data.length)){ toast('删除失败：'+(r.error?authErrMsg(r.error):'无权限')); return; }
+    toast('游戏已删除');
+    loadGameLinks();
+  });
+};
+
 /* ---------- D. 站内更新日志 ---------- */
 var CHANGELOG=[
+  {v:'v1.4.0',date:'2026-12-03',items:[
+    '【新增】小游戏合集：预置 4 款无广告网页小游戏（鱼了个鱼/羊了个羊无广告版、蓄力跳一跳、平台跳跃挑战、涂鸦跳跃），点击即玩',
+    '【新增】成员可自主添加游戏网址到合集，全员可玩；本人或管理员可删除',
+    '【新增】游戏名自动审查，禁止添加违规站点'
+  ]},
   {v:'v1.3.1',date:'2026-12-03',items:[
     '【修复】回复删除权限收紧：此前任何登录用户可删任意回复，现服务端强制仅本人或管理员可删',
     '【修复】历史回复无作者标识问题：新回复均记录作者账号，旧回复仅管理员可清理',

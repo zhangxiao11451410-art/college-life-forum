@@ -4,6 +4,16 @@
 
 ## 中文
 
+### v1.4.0（2026-12-03）
+- **小游戏合集**：预置 4 款无广告网页小游戏（鱼了个鱼 / 羊了个羊无广告版、蓄力跳一跳、平台跳跃挑战、涂鸦跳跃），点击即玩
+- **成员添加游戏**：成员可自主添加游戏网址到合集，全员可玩；本人或管理员可删除；游戏名自动审查
+- **自定义游戏地址**：主游戏官网无法访问时可填镜像地址
+
+### v1.3.1（2026-12-03）
+- **修复**：回复删除权限收紧，服务端强制仅本人或管理员可删
+- **修复**：新回复记录作者账号标识
+- **优化**：帖子 / 回复列表显式字段查询，传输体积进一步减小
+
 ### v1.3.0（2026-12-03）
 - **自动内容审查**：发帖 / 回复前本地敏感词拦截（违法违规 / 黄赌毒 / 暴恐 / 诈骗 / 辱骂），防变体绕过，违规留痕进管理日志
 - **游戏中心**：接入 Auto-100B（1000亿分之一自动抽卡脚本，GitHub: dyjy0730/Auto-100B），一键打开游戏 + 脚本包下载 + 安装教程
@@ -33,6 +43,16 @@
 - 首个开源版本：邀请码注册 / 激活、论坛核心（发帖 / 回复 / 点赞 / 置顶 / 搜索）、草稿箱（限 5 篇）、密码找回 / 修改（换发新账号继承身份）、管理员体系（常驻登录 / 账号总览 / 紧急恢复令牌）、处罚与申诉（禁言 1h–7 天 / 永久封禁 / 到期自动恢复）、删帖权限服务端强制、昵称每月一改、新人必读公告、离线邀请码生成器
 
 ## English
+
+### v1.4.0 (2026-12-03)
+- **Mini-game collection**: 4 preset ad-free web games (Yu-Le-Ge-Yu / sheep-tile ad-free clone, charge-jump, platform jumper, doodle jump), click to play
+- **Member-added games**: members can add game URLs to the collection for everyone; owner or admin can delete; game names auto-moderated
+- **Custom game URL**: fill a mirror address when the main game site is unreachable
+
+### v1.3.1 (2026-12-03)
+- **Fix**: reply deletion restricted server-side to owner or admin
+- **Fix**: new replies record author account id
+- **Perf**: explicit column selection for post / reply lists
 
 ### v1.3.0 (2026-12-03)
 - **Auto content moderation**: client-side banned-word filter on posts / replies (illegal / gambling / drugs / terror / scam / abuse), variant-resistant, violations logged
