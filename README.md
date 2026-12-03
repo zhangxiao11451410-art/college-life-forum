@@ -1,10 +1,12 @@
-# 大学生生活论坛 · College Life Forum
+# 大学生生活论坛
 
-[中文](#中文说明) | [English](#english) | [更新日志 Changelog](CHANGELOG.md)
+[中文说明](#中文说明) | [English](#english) | [更新日志](CHANGELOG.md) | [在线演示](https://c8v27j.gicp.fun)
 
 一个**单文件、零构建、免服务器**的邀请码制校园论坛，基于花生壳 hbase 云数据库实现多人实时共享。适合社团、班级、小型社区快速搭建自己的内部讨论区。
 
-A **single-file, zero-build, serverless** invite-code campus forum powered by Oray hbase cloud database. Real-time multi-user sharing, ideal for clubs, classes and small communities.
+> 本项目文档以中文为主。English version available [below](#english).
+>
+> A **single-file, zero-build, serverless** invite-code campus forum powered by Oray hbase cloud database. Real-time multi-user sharing, ideal for clubs, classes and small communities.
 
 ---
 
