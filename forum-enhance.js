@@ -97,6 +97,7 @@ window.getPostImage=function(p){
   if(p.image_data&&/^data:image\//.test(p.image_data)) return p.image_data; // 兼容旧内嵌图
   return null;
 };
+window.imgCacheClear=function(){ imgCache={}; };
 
 /* ---------- C. 图片灯箱预览 ---------- */
 function ensureLightbox(){

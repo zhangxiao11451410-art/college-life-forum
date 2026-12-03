@@ -75,6 +75,9 @@
           "type": "text",
           "not_null": true
         },
+        "author_id": {
+          "type": "uuid"
+        },
         "content": {
           "type": "text",
           "not_null": true
@@ -84,7 +87,21 @@
         "select": "true",
         "insert": "auth.role() = 'authenticated'",
         "update": "false",
-        "delete": "auth.role() = 'authenticated'"
+        "delete": "auth.uid() = author_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'"
+      }
+    },
+    "game_scores": {
+      "columns": {
+        "user_id": { "type": "uuid", "not_null": true, "default": "auth.uid()" },
+        "nickname": { "type": "text", "not_null": true },
+        "game": { "type": "text", "not_null": true },
+        "score": { "type": "integer", "not_null": true, "default": 0 }
+      },
+      "rls": {
+        "select": "true",
+        "insert": "auth.uid() = user_id",
+        "update": "auth.uid() = user_id",
+        "delete": "auth.uid() = user_id OR auth.uid() = '00000000-0000-0000-0000-000000000000'"
       }
     },
     "likes": {

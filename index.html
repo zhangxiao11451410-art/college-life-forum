@@ -283,6 +283,7 @@ body.modal-open{overflow:hidden}
       <button class="tab" data-tab="share">资源分享</button>
       <button class="tab" data-tab="notice">站务公告</button>
       <button class="tab" data-tab="drafts">草稿箱</button>
+      <button class="tab" data-tab="game">游戏中心</button>
       <button class="tab" data-tab="account">我的账号</button>
       <button class="tab" data-tab="admin">管理台</button>
     </div>
@@ -321,6 +322,37 @@ body.modal-open{overflow:hidden}
   <!-- SECTION: feed -->
   <div class="feed" id="feed"></div>
   <div class="empty" id="emptyBox" style="display:none">这个版块还没有帖子，登录后点右上角「+ 发帖」发第一帖。</div>
+
+  <!-- SECTION: game -->
+  <div class="about-panel" id="gamePanel">
+    <div class="about-card">
+      <h2 class="serif">🎮 游戏中心 · 1000亿分之一</h2>
+      <p class="acct-meta">站内合作游戏：《1000亿分之一》(100bcards.com) 抽卡模拟网游。搭配开源脚本 <b>Auto-100B</b>（GitHub: dyjy0730/Auto-100B）可自动开包、翻卡、领宝箱，挂机抽卡。</p>
+      <div class="acct-btns" style="margin-top:12px">
+        <a class="btn-mini" href="https://100bcards.com/" target="_blank" rel="noopener" style="text-decoration:none;background:var(--navy);color:#f5efdf;border-color:var(--navy)">🎴 打开游戏（100bcards.com）</a>
+        <a class="btn-mini" href="Auto-100B.zip" download style="text-decoration:none">⬇ 下载 Auto-100B 脚本包</a>
+        <a class="btn-mini" href="https://github.com/dyjy0730/Auto-100B" target="_blank" rel="noopener" style="text-decoration:none">GitHub 项目页</a>
+      </div>
+      <p class="about-note">脚本安装：电脑浏览器先装 Tampermonkey 扩展，打开脚本包里的 100b-fast.user.js 确认安装；安卓用 Via/X 浏览器导入脚本；iOS 用 Userscripts/Stay。安装后重开游戏页即可。脚本全部本地运行，不碰游戏服务端。请遵守游戏规则，适度娱乐。</p>
+    </div>
+    <div class="about-card">
+      <div class="admin-head">
+        <h2 class="serif">🏆 抽卡战绩排行榜 <span id="scoreCount" style="font-size:12px;color:var(--sub);font-weight:400"></span></h2>
+        <button class="btn-mini" id="btnScoresRefresh">刷新</button>
+      </div>
+      <p class="acct-meta">提交你在游戏里的「总抽数」战绩（脚本统计面板可查），全服排名，每人取最佳成绩。战绩为自报，请诚信提交。</p>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <input id="scoreInput" type="number" min="1" placeholder="输入总抽数，如 12345" style="flex:1;min-width:160px;border:1px solid var(--line-dark);border-radius:2px;padding:10px 12px;outline:none">
+        <button class="btn-mini" id="btnScoreSubmit" style="min-height:44px">提交战绩</button>
+      </div>
+      <div class="form-err" id="scoreErr"></div>
+      <div id="scoreList" style="margin-top:12px"></div>
+    </div>
+    <div class="about-card">
+      <h2 class="serif">📋 网站更新日志</h2>
+      <div id="changelogList" style="margin-top:10px"></div>
+    </div>
+  </div>
 
   <!-- SECTION: messages -->
   <div class="about-panel" id="messagesPanel">
@@ -383,6 +415,7 @@ body.modal-open{overflow:hidden}
           <button class="btn-mini" id="btnAppeal">申诉</button>
           <button class="btn-mini" id="btnChangeNick">修改昵称</button>
           <button class="btn-mini" id="btnChangePwd">修改密码</button>
+          <button class="btn-mini" id="btnClearCache">清理缓存</button>
           <button class="btn-mini danger" id="btnMemberLogout">退出登录</button>
         </div>
       </div>
@@ -803,7 +836,7 @@ body.modal-open{overflow:hidden}
 </template>
 
 <template id="commentTpl">
-  <div class="comment"><b class="c-author"></b><span class="c-text"></span><span class="c-time"></span></div>
+  <div class="comment"><b class="c-author"></b><span class="c-text"></span><span class="c-time"></span><button class="c-del" data-action="delcomment" hidden style="margin-left:8px;font-size:11px;color:var(--red);padding:2px 6px">删除</button></div>
 </template>
 
 <template id="adminPostTpl">
@@ -1104,8 +1137,9 @@ function loadCloud(force){
   if(currentUser){ likeQuery=db.from('likes').select('post_id,voter').eq('voter',currentUser.id).limit(1000); }
   else{ likeQuery=Promise.resolve({data:[],error:null}); }
   return Promise.all([
-    db.from('posts').select('*').order('created_at',{ascending:false}).limit(500),
-    db.from('comments').select('*').order('created_at',{ascending:true}).limit(1000),
+    // 显式字段：不拉取旧内嵌图片大字段 image_data，显著减小传输体积（图片走图床按需加载）
+    db.from('posts').select('id,cat,author,author_id,title,body,likes,pinned,is_demo,image_id,created_at').order('created_at',{ascending:false}).limit(500),
+    db.from('comments').select('id,post_id,author,author_id,content,created_at').order('created_at',{ascending:true}).limit(1000),
     likeQuery
   ]).then(function(rs){
     var err=rs[0].error||rs[1].error;
@@ -1263,8 +1297,32 @@ function runMaintenance(){
     db.from('password_resets').delete().eq('status','dismissed').lt('created_at',cutoff);
     var ncutoff=new Date(Date.now()-60*86400e3).toISOString();
     db.from('notifications').delete().eq('read',true).lt('created_at',ncutoff);
+    // 已解除的处罚记录保留 90 天后清理
+    var scutoff=new Date(Date.now()-90*86400e3).toISOString();
+    db.from('sanctions').delete().eq('status','lifted').lt('created_at',scutoff);
+    // 孤儿图片清理：图床中未被任何帖子引用的图片（7 天前上传的）
+    var icutoff=new Date(Date.now()-7*86400e3).toISOString();
+    Promise.all([
+      db.from('images').select('id').lt('created_at',icutoff).limit(500),
+      db.from('posts').select('image_id').limit(1000)
+    ]).then(function(rs){
+      if(rs[0].error||rs[1].error) return;
+      var used={};
+      (rs[1].data||[]).forEach(function(p){ if(p.image_id) used[p.image_id]=1; });
+      var orphans=(rs[0].data||[]).filter(function(im){return !used[im.id];});
+      orphans.slice(0,100).forEach(function(im){ db.from('images').delete().eq('id',im.id); });
+    });
   }
 }
+// 手动清理本地缓存（账号页按钮）
+window.clearLocalCache=function(){
+  try{
+    localStorage.removeItem('clf-feed-cache-v1');
+    if(window.imgCacheClear) window.imgCacheClear();
+    toast('本地缓存已清理，正在重新同步…');
+    loadCloud(true);
+  }catch(e){ toast('清理失败'); }
+};
 // 消息轮询：仅登录且页面可见时，每 90 秒查一次未读数（轻量单查询）
 function startNotifPoll(){
   if(notifPollTimer) return;
@@ -1342,9 +1400,12 @@ function renderFeed(){
     var cl=node.querySelector('.cmt-list');
     cmts.forEach(function(c){
       var cn=$('#commentTpl').content.firstElementChild.cloneNode(true);
+      cn.dataset.cid=c.id||'';
       cn.querySelector('.c-author').textContent=c.author;
       cn.querySelector('.c-text').textContent=c.content;
       cn.querySelector('.c-time').textContent=timeLabel(c.created_at);
+      var canDelC=isAdmin||(currentUser&&c.author_id&&c.author_id===currentUser.id);
+      cn.querySelector('.c-del').hidden=!canDelC;
       cl.appendChild(cn);
     });
     if(openComments[p.id]) node.querySelector('.comments').classList.add('open');
@@ -1386,12 +1447,13 @@ function switchTab(tab){
   document.querySelectorAll('.tab').forEach(function(t){
     t.classList.toggle('active',t.dataset.tab===tab);
   });
-  var isAccount=tab==='account', isAdminTab=tab==='admin', isDrafts=tab==='drafts', isMessages=tab==='messages';
+  var isAccount=tab==='account', isAdminTab=tab==='admin', isDrafts=tab==='drafts', isMessages=tab==='messages', isGame=tab==='game';
   $('#accountPanel').classList.toggle('show',isAccount);
   $('#adminPanel').classList.toggle('show',isAdminTab);
   $('#draftsPanel').classList.toggle('show',isDrafts);
   $('#messagesPanel').classList.toggle('show',isMessages);
-  var showFeed=!isAccount&&!isAdminTab&&!isDrafts&&!isMessages;
+  $('#gamePanel').classList.toggle('show',isGame);
+  var showFeed=!isAccount&&!isAdminTab&&!isDrafts&&!isMessages&&!isGame;
   $('#feed').style.display=showFeed?'flex':'none';
   $('#toolbar').style.display=showFeed?'flex':'none';
   $('#syncNote').style.display=showFeed?'block':'none';
@@ -1401,6 +1463,7 @@ function switchTab(tab){
   $('#sectionName').textContent=tab==='all'?'全部帖子':(CATS[tab]?CATS[tab].name:'');
   if(showFeed){ loadCloud(); }
   if(isAccount){ renderAccount(); }
+  if(isGame){ if(window.loadGameScores) loadGameScores(); if(window.renderChangelog) renderChangelog(); }
   if(isMessages){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadNotifications(); }
   if(isDrafts){ if(!currentUser){ toast('请先登录'); openAuth('login'); } else loadDrafts(); }
   if(isAdminTab){ setAdminUI(); if(isAdmin){ renderAdmin(); loadCodes(); loadResets(); loadMembers(); loadSanctionsAdmin(); loadAppealsAdmin(); if(window.loadAdminLogs) loadAdminLogs(); } }
@@ -1473,7 +1536,8 @@ function sendComment(p,art){
   var input=art.querySelector('.cmt-input');
   var text=input.value.trim();
   if(!text){ toast('先写点什么再发送'); return; }
-  db.from('comments').insert({post_id:p.id,author:displayName(),content:text}).then(function(r){
+  if(window.checkContentOrBlock&&!checkContentOrBlock(text,'回复')){ return; }
+  db.from('comments').insert({post_id:p.id,author:displayName(),author_id:currentUser.id,content:text}).then(function(r){
     if(r.error){ toast('回复发布失败：'+authErrMsg(r.error)); return; }
     input.value='';
     openComments[p.id]=true;
@@ -1525,6 +1589,20 @@ $('#feed').addEventListener('click',function(e){
   else if(act==='sendComment'){ sendComment(p,art); }
   else if(act==='pin'){ if(isAdmin) togglePin(p); }
   else if(act==='delpost'){ deletePost(p); }
+  else if(act==='delcomment'){
+    var cEl=btn.closest('.comment'); var cid=cEl&&cEl.dataset.cid;
+    if(!cid){ toast('该回复无标识，无法删除'); return; }
+    var c=(p.comments||[]).find(function(x){return x.id===cid;});
+    if(!c){ return; }
+    if(!(isAdmin||(currentUser&&c.author_id&&c.author_id===currentUser.id))){ toast('只能删除自己的回复'); return; }
+    if(!confirm('确定删除这条回复？')) return;
+    db.from('comments').delete().eq('id',cid).then(function(r){
+      if(r.error||!(r.data&&r.data.length)){ toast('删除失败：'+(r.error?authErrMsg(r.error):'无权限')); return; }
+      if(window.logAdminAction&&isAdmin&&c.author_id!==currentUser.id) logAdminAction('delete_comment',p.title,'回复人：'+c.author);
+      toast('回复已删除');
+      loadCloud(true);
+    });
+  }
 });
 $('#feed').addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.classList.contains('cmt-input')){
@@ -1559,6 +1637,7 @@ $('#btnSubmit').addEventListener('click',function(){
   var err=$('#formErr');
   if(!title){ err.textContent='标题不能为空'; return; }
   if(body.length<10){ err.textContent='正文至少写 10 个字'; return; }
+  if(window.checkContentOrBlock&&!checkContentOrBlock(title+' '+body,'发帖')){ err.textContent='内容含违规词，已被自动审查拦截'; return; }
   var btn=this; btn.disabled=true; btn.textContent='发布中…';
   var fromDraft=editingDraftId;
   // 图床分离：有图先传图床拿 id，帖子只存引用（减轻帖子表体积）
@@ -3075,10 +3154,20 @@ renderAccount();
 bootCloud();
 </script>
 <script src="forum-enhance.js"></script>
+<script src="forum-community.js"></script>
 <script>
 // 增强模块挂接：日志按钮、启动补登记昵称
 $('#btnLogsRefresh').addEventListener('click',function(){ loadAdminLogs(); toast('正在同步日志…'); });
 $('#btnLogsExport').addEventListener('click',exportAdminLogs);
+// 社区模块挂接：游戏中心、排行榜、清缓存
+$('#btnScoresRefresh').addEventListener('click',function(){ loadGameScores(); toast('正在同步排行榜…'); });
+$('#btnScoreSubmit').addEventListener('click',submitGameScore);
+$('#scoreList').addEventListener('click',function(e){
+  var b=e.target.closest('.sc-del'); if(!b) return;
+  if(!confirm('确定删除这条战绩？')) return;
+  deleteGameScore(b.dataset.id);
+});
+$('#btnClearCache').addEventListener('click',function(){ clearLocalCache(); });
 </script>
 </body>
 </html>
