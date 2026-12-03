@@ -329,9 +329,15 @@ body.modal-open{overflow:hidden}
       <h2 class="serif">🎮 游戏中心 · 1000亿分之一</h2>
       <p class="acct-meta">站内合作游戏：《1000亿分之一》(100bcards.com) 抽卡模拟网游。搭配开源脚本 <b>Auto-100B</b>（GitHub: dyjy0730/Auto-100B）可自动开包、翻卡、领宝箱，挂机抽卡。</p>
       <div class="acct-btns" style="margin-top:12px">
-        <a class="btn-mini" href="https://100bcards.com/" target="_blank" rel="noopener" style="text-decoration:none;background:var(--navy);color:#f5efdf;border-color:var(--navy)">🎴 打开游戏（100bcards.com）</a>
+        <a class="btn-mini" id="btnOpenGame" href="https://100bcards.com/" target="_blank" rel="noopener" style="text-decoration:none;background:var(--navy);color:#f5efdf;border-color:var(--navy)">🎴 打开游戏（100bcards.com）</a>
         <a class="btn-mini" href="Auto-100B.zip" download style="text-decoration:none">⬇ 下载 Auto-100B 脚本包</a>
         <a class="btn-mini" href="https://github.com/dyjy0730/Auto-100B" target="_blank" rel="noopener" style="text-decoration:none">GitHub 项目页</a>
+      </div>
+      <div class="must-chg" style="margin-top:12px;background:#f7f0e2;border-color:#e8d9bc;color:var(--amber)">⚠ 打不开？游戏官网 100bcards.com 在国内网络环境下可能无法访问（域名解析被污染）。如有可用镜像地址，可在下方填入后使用「自定义地址打开」。</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <input id="gameUrlInput" type="url" placeholder="填入可用镜像地址，如 https://xxx.com" style="flex:1;min-width:180px;border:1px solid var(--line-dark);border-radius:2px;padding:10px 12px;outline:none">
+        <button class="btn-mini" id="btnSaveGameUrl" style="min-height:44px">保存地址</button>
+        <button class="btn-mini" id="btnOpenCustomGame" style="min-height:44px">自定义地址打开</button>
       </div>
       <p class="about-note">脚本安装：电脑浏览器先装 Tampermonkey 扩展，打开脚本包里的 100b-fast.user.js 确认安装；安卓用 Via/X 浏览器导入脚本；iOS 用 Userscripts/Stay。安装后重开游戏页即可。脚本全部本地运行，不碰游戏服务端。请遵守游戏规则，适度娱乐。</p>
     </div>
@@ -3168,6 +3174,9 @@ $('#scoreList').addEventListener('click',function(e){
   deleteGameScore(b.dataset.id);
 });
 $('#btnClearCache').addEventListener('click',function(){ clearLocalCache(); });
+$('#btnSaveGameUrl').addEventListener('click',saveGameUrl);
+$('#btnOpenCustomGame').addEventListener('click',openCustomGame);
+if(window.initGameUrl) initGameUrl();
 </script>
 </body>
 </html>

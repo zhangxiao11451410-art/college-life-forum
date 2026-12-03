@@ -109,6 +109,34 @@ window.deleteGameScore=function(id){
     loadGameScores();
   });
 };
+// 自定义游戏地址（官网在国内可能被污染，用户可填镜像）
+var GAME_URL_KEY='clf-game-url-v1';
+window.getGameUrl=function(){
+  try{ return localStorage.getItem(GAME_URL_KEY)||''; }catch(e){ return ''; }
+};
+window.saveGameUrl=function(){
+  var input=$('#gameUrlInput');
+  var url=(input.value||'').trim();
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(url)){ toast('请填写正确的网址（以 http:// 或 https:// 开头）'); return; }
+  try{ localStorage.setItem(GAME_URL_KEY,url); }catch(e){}
+  var a=$('#btnOpenGame');
+  if(a){ a.href=url; a.textContent='🎴 打开游戏（自定义地址）'; }
+  toast('游戏地址已保存');
+};
+window.openCustomGame=function(){
+  var url=getGameUrl()||($('#gameUrlInput').value||'').trim();
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(url)){ toast('请先填写并保存可用的游戏地址'); return; }
+  window.open(url,'_blank','noopener');
+};
+window.initGameUrl=function(){
+  var url=getGameUrl();
+  var input=$('#gameUrlInput');
+  if(url&&input) input.value=url;
+  if(url){
+    var a=$('#btnOpenGame');
+    if(a){ a.href=url; a.textContent='🎴 打开游戏（自定义地址）'; }
+  }
+};
 
 /* ---------- D. 站内更新日志 ---------- */
 var CHANGELOG=[
